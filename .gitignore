@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+music_export.egg-info/
+manifest-cache.json
+covers/
+*.log
+.DS_Store

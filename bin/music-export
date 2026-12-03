@@ -1,0 +1,85 @@
+#!/bin/sh
+# Start, stop and open the local export panel.
+#   music-export          start detached if needed, open the browser, print the URL
+#   music-export open     same
+#   music-export serve    run in the foreground (used by the .app bundle)
+#   music-export stop     stop the server
+#   music-export status   report whether it is running
+set -u
+
+PORT="${EXPORT_UI_PORT:-8777}"
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+LOG="${TMPDIR:-/tmp}/music-export.log"
+PIDFILE="${TMPDIR:-/tmp}/music-export.pid"
+URL="http://127.0.0.1:$PORT/"
+
+# Cover cache on the card: the player would otherwise spend tens of minutes
+# rendering 112 px covers itself. echo-sync does it with Lanczos scaling while
+# the card is connected and refreshes the scan record. Both paths can be
+# overridden; when the checkout is missing the panel simply skips the stage.
+ECHO_SYNC="${MUSIC_EXPORT_ECHO_SYNC:-$HOME/Developer/gnarlyr/firmware/tools/echo_sync.py}"
+ECHO_PYTHON="${MUSIC_EXPORT_ECHO_PYTHON:-$HOME/Developer/gnarlyr/.venv-tools/bin/python}"
+
+is_up() { curl -fsS -o /dev/null --max-time 2 "$URL" 2>/dev/null; }
+
+ensure_venv() {
+  [ -d "$DIR/.venv" ] && return 0
+  echo "Первый запуск: создаю окружение…"
+  python3 -m venv "$DIR/.venv" >/dev/null 2>&1 || { echo "не удалось создать .venv"; return 1; }
+  "$DIR/.venv/bin/pip" install --quiet --upgrade pip >/dev/null 2>&1
+  "$DIR/.venv/bin/pip" install --quiet flask >/dev/null 2>&1 || { echo "не удалось установить Flask"; return 1; }
+}
+
+wait_up() {
+  i=0
+  while [ "$i" -lt 60 ]; do
+    is_up && return 0
+    sleep 0.25
+    i=$((i + 1))
+  done
+  return 1
+}
+
+serve() {
+  ensure_venv || exit 1
+  ( sleep 1; open "$URL" ) &
+  cd "$DIR" || exit 1
+  exec env EXPORT_UI_PORT="$PORT" \
+    MUSIC_EXPORT_ECHO_SYNC="$ECHO_SYNC" MUSIC_EXPORT_ECHO_PYTHON="$ECHO_PYTHON" \
+    "$DIR/.venv/bin/python" "$DIR/app.py"
+}
+
+start_detached() {
+  is_up && return 0
+  ensure_venv || return 1
+  ( cd "$DIR" && EXPORT_UI_PORT="$PORT" \
+      MUSIC_EXPORT_ECHO_SYNC="$ECHO_SYNC" MUSIC_EXPORT_ECHO_PYTHON="$ECHO_PYTHON" \
+      nohup "$DIR/.venv/bin/python" "$DIR/app.py" >> "$LOG" 2>&1 &
+    echo $! > "$PIDFILE" )
+  wait_up
+}
+
+stop() {
+  [ -f "$PIDFILE" ] && { kill "$(cat "$PIDFILE")" 2>/dev/null; rm -f "$PIDFILE"; }
+  for pid in $(lsof -ti "tcp:$PORT" 2>/dev/null); do kill "$pid" 2>/dev/null; done
+  sleep 0.5
+  if is_up; then echo "остановить не удалось"; return 1; fi
+  echo "остановлено"
+}
+
+case "${1:-open}" in
+  serve) serve ;;
+  open|start)
+    start_detached || { echo "сервер не поднялся за 15 секунд, смотрите $LOG"; exit 1; }
+    echo "$URL"
+    open "$URL"
+    ;;
+  stop) stop ;;
+  status)
+    if is_up; then echo "работает: $URL"; else echo "не запущено"; exit 1; fi
+    ;;
+  *)
+    echo "usage: music-export [open|serve|stop|status]"
+    exit 2
+    ;;
+esac

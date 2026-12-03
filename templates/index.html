@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Экспорт на Snowsky ECHO</title>
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/app.css?v=91e98c8445">
+</head>
+<body>
+<div class="od-screen">
+  <header class="od-stack">
+    <div class="header-lines">
+      <div class="header-left">
+        <div class="header-title" style="display:flex;align-items:center"><img src="/static/icon.svg" width="20" height="20" alt="" style="margin-right:8px;flex:none"><span>Экспорт на Snowsky ECHO <small>панель копирования на microSD</small></span></div>
+        <div class="header-stats" id="headerStats">1239 альбомов · 12616 файлов · 271 ГБ · обновлено 30.11.2026</div>
+      </div>
+      <div class="od-row header-right">
+        <select class="select-compact" id="volumeSelect" aria-label="Съёмный том">
+          <option value="/Volumes/ECHO">ECHO · 35.8 ГБ свободно</option>
+        </select>
+        <button class="btn btn-ghost-mini" id="refreshBtn" type="button" aria-label="Повторно скачать манифест">Обновить</button>
+      </div>
+    </div>
+    </header>
+
+  <main class="od-scroll">
+    <div class="view" id="view"></div>
+  </main>
+
+  <footer class="od-row">
+    <div class="od-fill selection-stats" id="selectionStats">Ничего не выбрано</div>
+    <button class="btn btn-ghost-mini" type="button" id="logToggle" hidden aria-expanded="false"><svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6.5l2 2-2 2M8.5 10.5h3"/></svg><span class="btn-label log-wide" id="logToggleLabel">Показать журнал</span><span class="btn-label log-narrow">Журнал</span></button>
+    <button class="btn" id="ejectBtn" type="button">Извлечь карту</button>
+    <span class="export-hint" id="exportHint"></span>
+    <button class="btn btn-primary" id="exportBtn" type="button" disabled>Экспорт</button>
+  </footer>
+</div>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <h3 id="confirmTitle"></h3>
+  <p id="confirmBody"></p>
+  <div class="dialog-actions">
+    <button class="btn" id="confirmCancel" type="button">Отмена</button>
+    <button class="btn btn-primary" id="confirmOk" type="button">OK</button>
+  </div>
+</dialog>
+
+<script src="/static/app.js?v=33eb8e35aa" defer></script>
+</body>
+</html>

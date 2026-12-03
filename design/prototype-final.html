@@ -1,0 +1,2761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Экспорт на Snowsky ECHO</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDQ4IDIwNDgiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIG1lZXQiPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsMCkiIGZpbGw9IiM0QUE4RkYiIGQ9Ik0gNjQ5LjQwMiAzNjYuMzk2IEMgNjU4LjcxNyAzNjUuMTM5IDY3My45MTggMzY1LjkgNjgzLjY4MyAzNjUuOTE4IEwgNzQyLjYyIDM2Ni4wMzkgTCA5MjQuNjIyIDM2NS45MTQgTCAxMDc5LjI2IDM2NS45MzYgQyAxMDk4Ljk0IDM2NS45NCAxMTQyLjg3IDM2NC44NDggMTE2MC42NCAzNjcuMjg1IEMgMTE4Mi44MiAzNzAuNDk4IDEyMDMuNzMgMzc5LjU4MiAxMjIxLjIyIDM5My41OTUgQyAxMjMzLjIyIDQwMy4zMzcgMTI1My45NyA0MjUuNzkxIDEyNjUuNzUgNDM3Ljg3NSBMIDEzNDIuNDYgNTE2LjEyMiBMIDE0MzUuMDggNjA5LjQzNSBDIDE0NDguODcgNjIzLjU3MSAxNDY1Ljg4IDYzOC42MDMgMTQ3Ny40IDY1NC40NzUgQyAxNTA0LjA1IDY5MS4yMDggMTUwMC43NyA3MzQuMjMyIDE1MDAuNzcgNzc3LjA1NSBMIDE1MDAuNzUgODcyLjMyIEwgMTUwMC43MiAxMTc4Ljg1IEwgMTUwMC43NCAxNDQzLjA2IEwgMTUwMC44MSAxNTI0LjYyIEMgMTUwMC44MiAxNTQyLjEgMTUwMS4zMyAxNTY0Ljk1IDE0OTkuMzcgMTU4MS45OSBDIDE0OTYuODEgMTYwNC4xOSAxNDg3LjcyIDE2MjUuMTMgMTQ3My4yNCAxNjQyLjE2IEMgMTQzNC45NyAxNjg3LjM0IDEzOTMuMzIgMTY4My4zMyAxMzQwLjM5IDE2ODMuMjIgTCAxMjQ1LjY4IDE2ODMuMDUgTCA5NDcuMTA2IDE2ODMuMDggTCA3NDMuNDM4IDE2ODMuMTYgTCA2ODQuOTgzIDE2ODMuMzUgQyA2NzMuMTgzIDE2ODMuNDEgNjU4LjM4NSAxNjg0LjE1IDY0Ni45NjkgMTY4Mi41NCBDIDU5Mi44MDEgMTY3NC45IDU0OC45MDUgMTYyOC4yNyA1NDcuNTc1IDE1NzMuMDMgQyA1NDYuNzQ2IDE1MzguNjEgNTQ3LjM1MiAxNTAzLjk0IDU0Ny4yNjggMTQ2OS40NiBMIDU0Ny4zNjQgMTI0Mi4zOCBMIDU0Ny4xMTUgMTA5NC42OSBDIDU0Ny4wNTEgMTA3My45NiA1NDcuMDI1IDEwNTMuMjMgNTQ3LjA1IDEwMzIuNSBDIDU0Ny4wNzEgMTAxNS4yOCA1NDguMDE5IDEwMDAuNDcgNTYwLjQzOSA5ODcuMDY0IEMgNTY5LjE4IDk3Ny41NTIgNTgxLjQzMiA5NzIuMDI5IDU5NC4zNDkgOTcxLjc3OSBDIDYwNy4yMDIgOTcxLjU3NCA2MTkuNTk3IDk3Ni41NTIgNjI4LjczOCA5ODUuNTkxIEMgNjQ1LjkgMTAwMi40OCA2NDMuOTUgMTAyNy42OCA2NDMuOTMyIDEwNDkuNzUgQyA2NDMuOTE4IDEwNjYuNjcgNjQzLjkgMTA4My41OCA2NDMuODYxIDExMDAuNSBMIDY0My43NzQgMTQ0NC4wNiBMIDY0My40ODQgMTUzNC44IEMgNjQzLjQzMyAxNTQ5LjAyIDY0Mi45NDUgMTU2NS4xOCA2NDQuMTQyIDE1NzkuMzcgQyA2NDQuNDU1IDE1ODMuMDkgNjQ4LjQ0NCAxNTg1LjE5IDY1MS41NzkgMTU4Ny4yOSBMIDExNTcuMTMgMTU4Ny4xOCBMIDEzMTEuODUgMTU4Ny4wOCBDIDEzMzguOTggMTU4Ny4xIDEzNjYuNTcgMTU4Ny4zNyAxMzkzLjcyIDE1ODYuOTcgQyAxMzk4LjQ0IDE1ODYuOSAxMzk5LjYyIDE1ODUuODggMTQwMi42MyAxNTgyLjQ4IEMgMTQwNS45NiAxNTcwLjQ2IDE0MDQuNTIgMTUzMi40MiAxNDA0LjQ1IDE1MTcuNzMgTCAxNDA0LjQgMTQyNy44NCBMIDE0MDQuODggOTU5LjQwOCBMIDE0MDQuNzUgNzk4LjY5MiBDIDE0MDQuNzEgNzcxLjYxMyAxNDA1LjExIDc0My4wNDEgMTQwMy42NiA3MTUuOTgyIEMgMTQwMy4zNyA3MTAuNDQ5IDE0MDEuNTUgNzA3LjkxOCAxMzk3LjczIDcwMy45NTcgQyAxMzg0LjE5IDY4OS45MTUgMTM2OS45NCA2NzYuNDA0IDEzNTYuMyA2NjIuNDE5IEMgMTMxNS40MyA2MjAuNzQyIDEyNzQuMjYgNTc5LjM0NiAxMjMyLjgyIDUzOC4yMzUgQyAxMjE3LjUxIDUyMi45MTcgMTIwMi4zMiA1MDcuNDg5IDExODcuMjQgNDkxLjk1IEMgMTE3OC45OCA0ODMuNTA2IDExNzAuMzggNDc0LjE4MiAxMTYxLjM0IDQ2Ni42MzEgQyAxMTU3Ljc1IDQ2My42MzUgMTE1Mi42NyA0NjMuMjgxIDExNDcuOTcgNDYzLjMyNyBDIDExMTMuNTEgNDYzLjY2NiAxMDc4Ljk2IDQ2My45MjEgMTA0NC41MSA0NjMuOTA3IEwgNzkyLjgxOCA0NjMuOTgyIEwgNjk1Ljc2NSA0NjMuODkyIEMgNjgwLjI0NCA0NjMuODcgNjYzLjMxOSA0NjMuMzM2IDY0Ny45NDkgNDY0Ljg2NyBDIDY0Mi4xNTkgNDY1LjQ0NCA2NDMuNjI3IDQ5Ni4yMDQgNjQzLjU1NCA1MDEuOTU5IEMgNjQzLjM5MSA1MTQuNjg3IDY0My41MzQgNTI3LjYyMSA2NDMuNTMgNTQwLjM4OSBMIDY0My43MjEgNjY3LjExNiBDIDY0My43OTYgNjg4LjY0MyA2NDQuNjQ2IDcxMS41NyA2NDIuNzIyIDczMi45MzMgQyA2NDAuODczIDc1My40NjQgNjIyLjE5NyA3NzIuODQyIDYwMS41NjUgNzc1Ljc5NyBDIDU4OS43NjcgNzc3LjQ5MyA1NzcuNzg5IDc3NC4yOTMgNTY4LjQxIDc2Ni45MzggQyA1NDIuMTU4IDc0Ni42NDQgNTQ3LjA4NyA3MTUuNzkgNTQ3LjI5MyA2ODYuMzU5IEwgNTQ3Ljc4NCA2MTAuOTcxIEwgNTQ3LjQzIDUxOC4yNzIgQyA1NDcuMzU3IDUwMC43NjEgNTQ2LjU0NCA0NzQuMDcyIDU0OS4zOTIgNDU3LjQ4NyBDIDU1Mi41MzggNDM4Ljk2NSA1NjAuNDExIDQyMS41NjggNTcyLjI1IDQwNi45OCBDIDU5MS45IDM4Mi45NzggNjE4Ljc3NyAzNjkuNTI5IDY0OS40MDIgMzY2LjM5NiB6Ii8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwwKSIgZmlsbD0iIzRBQThGRiIgZD0iTSAxMDM3LjM1IDU5OS4yMTggQyAxMDk0LjMzIDU5OC43NjQgMTA4Ny42NyA2NTMuMDg1IDExMDIuNzkgNjkxLjQ5MiBDIDExMjQuNDQgNzQ2LjUwMyAxMTYzLjAyIDc5NC41NTIgMTIxMSA4MjguOTMgQyAxMjMyLjUgODQ0LjMzNCAxMjU2Ljc2IDg1My45MTggMTI3Ni40MSA4NzEuMzQ5IEMgMTMwNy44NCA5MDAuMDI2IDEyOTcuMjEgOTQyLjc1MiAxMjk4Ljk4IDk4MC41NDYgQyAxMjk5LjUzIDk5Mi40MDEgMTI5OS44OSAxMDEyLjE4IDEyOTcuMjYgMTAyMi45NyBDIDEyOTUuMDMgMTAzMi4zNCAxMjkwLjI1IDEwNDAuOTEgMTI4My40NiAxMDQ3Ljc0IEMgMTI3NC4yIDEwNTYuOTEgMTI2MS40NiAxMDYxLjAxIDEyNDguNjIgMTA2MC44OSBDIDEyMzYuNzUgMTA2MC44IDEyMjUuNDEgMTA1NS45MiAxMjE3LjE5IDEwNDcuMzUgQyAxMjExLjg5IDEwNDEuOTEgMTIwNS42MiAxMDMwLjc2IDEyMDQuNzUgMTAyMy41NiBDIDEyMDEuNSA5OTYuNzgxIDEyMDMuMjEgOTYxLjU1MSAxMjAzLjQ4IDkzNC4xODcgQyAxMTY2LjIyIDkxNi4zMTMgMTExNi45NCA4ODYuMjg0IDEwOTEuODEgODUzLjc5NyBDIDEwOTAuODIgODY3LjkyMiAxMDkxLjE5IDg4NC41OSAxMDkxLjE3IDg5OC45NDYgTCAxMDkxLjEgOTcxLjM4OSBMIDEwOTEuMTcgMTIwMC4xNiBMIDEwOTEuMjIgMTI2My43MiBDIDEwOTEuMjMgMTI4OC4zOCAxMDkyLjU2IDEzMDUuMzYgMTA4Ny4yNyAxMzI5Ljc0IEMgMTA3NC45OCAxMzcwLjg0IDEwNDguNTMgMTQwNCAxMDEzLjA3IDE0MjcuODYgQyA5NjkuNjEyIDE0NTcuNDUgOTE2LjE3NiAxNDY4LjU2IDg2NC41MyAxNDU4LjcyIEMgODU0LjE4MyAxNDU2LjY4IDg0My40MDEgMTQ1My44OCA4MzMuODUzIDE0NDkuNDkgQyA3MjIuODExIDEzOTguMzggNzM4Ljc3MyAxMjY5LjQ3IDgzNS4wODMgMTIxMS40OSBDIDg4Ny4wOCAxMTgwLjE5IDkzNi42MzggMTE3Mi42IDk5Ni4wMjEgMTE4NS43IEwgOTk1LjQ1IDgwNC42NTkgTCA5OTUuNzkzIDcwMS40MTUgQyA5OTUuNzgyIDY4MS43NDQgOTk1LjM3OSA2NjEuOTQ0IDk5Ni4yNjIgNjQyLjMwOCBDIDk5Ny4zNDQgNjE4LjIzIDEwMTQuOTkgNjAzLjc1IDEwMzcuMzUgNTk5LjIxOCB6Ii8+PHBhdGggZmlsbD0iIzBFMTExNiIgb3BhY2l0eT0iMCIgZD0iTTAgMGgyMDQ4djIwNDhIMHoiLz48L3N2Zz4=">
+<style>
+/* OD-LAYOUT-PRIMITIVES v1 -- structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+   Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+   Native hidden and closed-dialog states take precedence over component display rules. */
+@layer od-layout {
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  dialog:not([open]) { display: none !important; }
+
+  :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+  .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+  .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+  .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+  .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+  .od-fill    { flex: 1 1 0; min-width: 0; }
+  .od-fixed   { flex: none; }
+  .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+  .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+  :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+  .od-tile { display: grid; grid-template-rows: auto 1fr; }
+  :where(.od-tile) > :where(*) { display: block; }
+
+  .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+  .od-media-cover { object-fit: cover; }
+
+  .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+  .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .od-clamp-2 { -webkit-line-clamp: 2; }
+  .od-clamp-3 { -webkit-line-clamp: 3; }
+  .od-lines-2 { min-height: calc(2 * 1.4em); }
+  .od-nowrap  { white-space: nowrap; }
+  .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+
+  .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+  .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+             padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+  .od-rail::-webkit-scrollbar { display: none; }
+  :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+  :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+  .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+  .od-touch  { min-width: 44px; min-height: 44px; }
+}
+:root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+/* /OD-LAYOUT-PRIMITIVES v1 */
+
+/* ---------- palette: cool blue-graphite on the Kumo 4px / 12-13-14px contract ---------- */
+:root {
+  --bg: #0e1116;
+  --surface: #151a21;
+  --surface-2: #1b212a;
+  --surface-3: #222935;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
+  --text: #e7ebf2;
+  --text-2: #a3adbd;
+  --text-3: #6f7a8a;
+  --accent: #4aa8ff;
+  --accent-hover: #74bcff;
+  --accent-press: #2e8ce0;
+  --accent-soft: rgba(74,168,255,0.14);
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --on-card: #2dd4bf;
+
+  --font: system-ui, "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Noto Sans", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+  --radius: 8px;
+  --focus: 0 0 0 2px var(--accent);
+  --col-artist: 170px;
+  --col-year: 46px;
+  --col-format: 150px;
+  --col-tracks: 44px;
+  --col-size: 82px;
+  --row-cols: 18px 40px var(--col-artist) minmax(0, 1fr) var(--col-year)
+              var(--col-format) var(--col-tracks) var(--col-size);
+}
+
+* { box-sizing: border-box; }
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
+}
+* { scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--surface-3);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); background-clip: content-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ---------- chrome ---------- */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+}
+.header-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.header-title small { display: inline }
+.header-stats {
+  flex: 0 1 auto;
+  font: 12px var(--mono);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.header-right { justify-content: flex-end; flex-wrap: wrap; min-width: 0; }
+.header-right > * { flex: 0 0 auto; }
+.header-right .select-compact { flex: 1 1 150px; min-width: 0; }
+.header-right .btn { white-space: nowrap; }
+.header-lines {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+}
+.header-left {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.header-stats {
+  flex: 0 1 auto;
+  font: 12px var(--mono);
+  color: var(--text-3);
+  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.header-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 36px;
+  min-width: 0;
+}
+.header-right .select-compact { flex: none; width: auto; max-width: 260px; height: 36px }
+.header-right .btn { flex: none; height: 36px; white-space: nowrap }
+
+.select-compact {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  max-width: 260px;
+  width: 100%;
+}
+.select-compact:focus-visible { outline: var(--focus); }
+
+/* ---------- buttons ---------- */
+.btn {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: var(--surface-3); }
+.btn:focus-visible { outline: var(--focus); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { color: var(--text-3); cursor: not-allowed; }
+
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #0c1018; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-primary:active:not(:disabled) { background: var(--accent-press); }
+
+.btn-danger { color: var(--danger); border-color: rgba(248,113,113,0.45); }
+.btn-danger:hover:not(:disabled) { background: rgba(248,113,113,0.09); }
+
+.btn-ghost-mini {
+  font-size: 12px;
+  padding: 5px 9px;
+  color: var(--text-2);
+  background: var(--surface);
+}
+.btn-ghost-mini:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+
+[data-review-only] { border-style: none; }
+
+/* ---------- review-only state switcher (prototype aid, must not ship) ---------- */
+#switcherRow {
+  border: none;
+  background: transparent;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.switcher-hint {
+  flex: 1 1 100%;
+  font-size: 11px;
+  color: var(--text-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* ---------- filter bar ---------- */
+.filter-bar {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+  gap: 10px;
+}
+.search-wrap { flex: 1 1 240px; min-width: 180px; }
+.year-range { gap: 6px; flex: 0 0 auto; }
+.year-range label { display: inline-flex; align-items: center; gap: 4px; }
+.year-range input { max-width: 68px; }
+.year-range input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.year-range input[type="number"]::-webkit-outer-spin-button,
+.year-range input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ---------- filter sheet: grabber, sections, actions (desktop inline, sheet at <=767px) ---------- */
+.filters-panel::before {
+  content: "";
+  display: none;
+  width: 34px; height: 5px;
+  margin: 10px auto 8px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+}
+.filters-panel .sheet-head { display: none; }
+.filters-panel .sheet-section-title { display: none; }
+.filters-panel .sheet-actions { display: none; }
+.filters-panel .sheet-section { display: contents; }
+.sort-only-narrow { display: none; }
+@media (max-width: 767px) { .sort-only-narrow { display: inline-block; } }
+
+@media (max-width: 767px) {
+  .filters-panel::before { display: block; }
+  .filters-panel .sheet-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; font-weight: 600; padding: 2px 2px 8px;
+  }
+  .filters-panel .sheet-section { display: flex; flex-direction: column; gap: 2px; margin: 2px 2px 10px }
+  .filters-panel .sheet-section-title {
+    display: block; font-size: 12px; font-weight: 500; color: var(--text-3);
+    margin: 4px 2px 4px; letter-spacing: 0;
+  }
+  .filters-panel .sheet-actions {
+    display: flex; gap: 8px; align-items: center;
+    margin: 10px 2px 4px; padding-top: 10px;
+    border-top: 1px solid var(--border-strong);
+  }
+  .filters-panel .sheet-actions .btn { min-height: 44px }
+  .filters-panel .sheet-actions .btn-primary { flex: 1 1 auto }
+  .filters-panel select,
+  .filters-panel input[type="search"],
+  .filters-panel input[type="number"] { min-height: 44px }
+  .filters-panel .view-switch { width: 100% }
+  .filters-panel .view-switch button { flex: 1 1 0; min-height: 44px; text-align: center }
+  .filters-panel .chip { min-height: 44px; padding: 9px 14px; font-size: 13px }
+  .filters-panel .chip-rail { gap: 8px }
+  .filters-panel .year-range { width: 100% }
+  .filters-panel .year-range label { flex: 1 1 0; min-height: 44px; align-items: center }
+  .filters-panel .year-range input { min-height: 44px; max-width: none }
+  .filters-panel .checkbox-label { min-height: 44px; align-items: center }
+  .filters-panel .select-compact { min-height: 44px }
+  .filters-panel > * { flex: 0 0 auto; min-width: 0 }
+  .filters-panel { gap: 4px }
+}
+
+label { font-size: 12px; color: var(--text-3); }
+
+input[type="search"], input[type="number"] {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 9px;
+  width: 100%;
+}
+input[type="search"]:focus-visible, input[type="number"]:focus-visible { outline: var(--focus); }
+input[type="number"] { max-width: 72px; }
+
+.chip {
+  font: 12px/1.5 var(--font);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 11px;
+  cursor: pointer;
+}
+.chip:hover { background: var(--surface-3); }
+.chip:focus-visible { outline: var(--focus); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #0c1018; }
+
+.checkbox-label {
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.checkbox-label input { accent-color: var(--accent); width: 15px; height: 15px; }
+.checkbox-label:focus-within { outline: var(--focus); }
+
+/* ---------- body ---------- */
+main { padding: 10px 16px 16px; }
+
+.view { animation: view-in 150ms ease-out both; }
+@keyframes view-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .view { animation: none; }
+  * { transition-duration: 0ms !important; }
+}
+
+/* ---------- view switch + group selector ---------- */
+.view-switch { display: inline-flex; gap: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.view-switch button {
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-2);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.view-switch button + button { border-left: 1px solid var(--border); }
+.view-switch button[aria-pressed="true"] { background: var(--accent); color: #0c1018; font-weight: 500; }
+.view-switch button:hover:not([aria-pressed="true"]) { background: var(--surface-3); }
+.view-switch button:focus-visible { outline: var(--focus); outline-offset: -2px; }
+
+
+.space-warn {
+  background: rgba(251,191,36,0.10);
+  border: 1px solid rgba(251,191,36,0.45);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--text);
+}
+.space-warn strong { color: var(--warning); font-weight: 600; }
+
+/* ---------- list header + rows ---------- */
+.list { display: flex; flex-direction: column; gap: 3px; }
+
+.list-header {
+  display: grid;
+  grid-template-columns: var(--row-cols);
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  font-size: 11px;
+  color: var(--text-3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* the meta cells join the row grid instead of nesting their own, so a header
+   label always sits exactly above its value, before and after a resize */
+.list-header .hdr-meta, .meta-cell { display: contents; }
+.list-header .hdr-meta span { text-align: right; }
+.list-header .hdr-meta .hdr-year, .list-header .hdr-meta .hdr-format { text-align: left; }
+.hdr-artist, .hdr-year, .hdr-format, .hdr-tracks, .hdr-size { position: relative; }
+.col-grip {
+  position: absolute; top: 50%; right: -7px;
+  width: 13px; height: 24px; transform: translateY(-50%);
+  cursor: col-resize; touch-action: none;
+}
+.col-grip::after {
+  content: ""; position: absolute; left: 5px; top: 3px; bottom: 3px;
+  width: 2px; border-radius: 2px; background: transparent;
+}
+.col-grip:hover::after, .col-grip.dragging::after { background: var(--accent); }
+
+.row {
+  display: grid;
+  grid-template-columns: var(--row-cols);
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius);
+  /* 3px border + 8px padding keeps the content box on the header's 1px + 10px */
+  padding: 4px 10px 4px 8px;
+  cursor: pointer;
+  height: 48px;
+}
+.meta-cell .tags-cell { justify-content: flex-start; flex-wrap: nowrap; overflow: hidden; }
+.meta-cell .badge { flex: none; white-space: nowrap; }
+.row:hover { background: var(--surface-3); }
+.row:focus-visible { outline: var(--focus); }
+.row.selected { background: var(--accent-soft); border-left-color: var(--accent); }
+.row.dimmed { opacity: 0.55; }
+
+/* no max-width: the column is resizable now, the cell must follow it */
+.artist-cell { font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.title-cell { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.year-cell { font: 12px var(--mono); color: var(--text-2); text-align: right; }
+.size-cell { font: 12px var(--mono); color: var(--text); text-align: right; white-space: nowrap; }
+.tracks-cell { font: 12px var(--mono); color: var(--text-2); text-align: right; }
+
+.cover-tile {
+  position: relative;
+  overflow: hidden;
+  width: 40px; height: 40px;
+  flex: none;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+}
+.cover-tile .od-icon { --od-icon-size: 18px; color: var(--text-3); }
+.cover-tile.has-cover { background: #1d2430; border-color: #2a3444; }
+.cover-tile.has-cover .od-icon { color: #9aa3b2; }
+
+.tags-cell { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.badge {
+  font: 11px/1.5 var(--mono);
+  padding: 2px 7px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.badge-accent { border-color: rgba(74,168,255,0.55); color: var(--accent); }
+.badge-warn  { border-color: rgba(251,191,36,0.55); color: var(--warning); }
+.badge-teal  { border-color: rgba(45,212,191,0.55); color: var(--on-card); }
+.badge-flac  { border-color: rgba(74,168,255,0.4); color: #7cc5f0; }
+.badge-mp3   { border-color: rgba(251,191,36,0.35); color: #e5c76b; }
+
+.row input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 14px; height: 14px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* ---------- group headers: section dividers, lighter than a row ---------- */
+.group-header {
+  display: grid;
+  grid-template-columns: 18px 24px 40px 146px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 7px;
+  position: sticky;
+  top: 52px;
+  z-index: 2;
+  font-size: 12px;
+  color: var(--text-2);
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.55);
+  min-width: 0;
+}
+.group-header:hover {
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+.group-header .group-check { grid-column: 1; margin: 0; }
+.group-header .group-selected { color: var(--accent); font: 11px var(--mono); margin-left: 8px; white-space: nowrap; }
+.group-header .group-toggle { grid-column: 2; justify-self: start }
+.group-header .group-name {
+  grid-column: 3 / 5;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.group-header:hover .group-name { color: var(--text) }
+.group-header .group-count {
+  grid-column: 6;
+  justify-self: end;
+  color: var(--text-3);
+  font: 12px var(--mono);
+  white-space: nowrap;
+}
+.group-header .group-toggle,
+.card-group-header .group-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-3);
+  font-size: 10px;
+  cursor: pointer;
+}
+.group-header .group-toggle:hover,
+.card-group-header .group-toggle:hover { background: var(--surface-3); color: var(--text) }
+.group-header .group-toggle:focus-visible,
+.card-group-header .group-toggle:focus-visible { outline: var(--focus); }
+.card-group-header {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 18px 24px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px 8px;
+  font-size: 12px;
+  color: var(--text-2);
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+}
+.card-group-header:hover {
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+.card-group-header .group-check { grid-column: 1; margin: 0; }
+.card-group-header .group-selected { color: var(--accent); font: 11px var(--mono); margin-left: 8px; white-space: nowrap; }
+.card-group-header .group-toggle { grid-column: 2; justify-self: start }
+.card-group-header .group-name {
+  grid-column: 3;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-group-header .group-count {
+  grid-column: 3;
+  justify-self: end;
+  color: var(--text-3);
+  font: 12px var(--mono);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .group-header {
+    grid-template-columns: 18px 18px minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    top: 52px;
+  }
+  .group-header .group-name { grid-column: 3; grid-row: 1 }
+  .group-header .group-selected { display: none }
+  .group-header .group-count { grid-column: 4; grid-row: 1 }
+  .card-group-header { grid-template-columns: 18px 18px minmax(0, 1fr) auto }
+  .card-group-header .group-name { grid-column: 3 }
+  .card-group-header .group-count { grid-column: 4 }
+}
+
+/* ---------- cards view ---------- */
+.cards-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  min-height: 0;
+  transition: background 150ms ease-out, border-color 150ms ease-out;
+}
+.card:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+.card:focus-visible { outline: var(--focus); }
+.card.selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.card-cover-wrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--surface-2);
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+  overflow: hidden;
+}
+.cover-tile img, .card-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.card-cover {
+  position: relative;
+  overflow: hidden;
+  width: 100%; height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.card-cover.has-cover { background: #1d2430; border-color: #2a3444; }
+.card-cover.has-cover .od-icon { color: #9aa3b2; }
+.card-cover.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.card-cover.placeholder .ph-glyph { display: none }
+.card-cover.placeholder .ph-init {
+  font: 600 44px/1 var(--font);
+  color: color-mix(in srgb, var(--accent) 28%, transparent);
+  white-space: nowrap;
+}
+
+.card-check {
+  position: absolute;
+  top: 6px; left: 6px;
+  z-index: 2;
+  accent-color: var(--accent);
+  width: 16px; height: 16px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  opacity: .45;
+  transform: scale(.85);
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+.card:hover .card-check, .card.selected .card-check { opacity: 1; transform: scale(1); }
+.card-check:focus-visible { outline: var(--focus); }
+
+.corner-mark {
+  position: absolute;
+  top: 6px; right: 6px;
+  z-index: 2;
+  font: 10px/1.4 var(--mono);
+  padding: 2px 6px;
+  border-radius: 9999px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.corner-mark.on-card { border-color: rgba(45,212,191,0.4); color: rgba(45,212,191,0.75) }
+.corner-mark.mp3-dup { border-color: rgba(251,191,36,0.4); color: rgba(251,191,36,0.75) }
+
+.card-body {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  min-width: 0;
+  border-top: 1px solid var(--border);
+}
+.card-artist { font-size: 12px; color: var(--text-3); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.32;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.card-meta { font: 12px var(--mono); color: var(--text-2); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.card-group-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+.card-group-header .group-toggle {
+  font: inherit;
+  font-size: 11px;
+  color: var(--text-3);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 18px; height: 18px;
+  display: grid; place-items: center;
+}
+.card-group-header .group-count { color: var(--text-2); font: 12px var(--mono); }
+
+/* ---------- empty / no-card ---------- */
+.empty {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 48px 24px; text-align: center;
+  border: 1px dashed var(--border); border-radius: var(--radius);
+  background: var(--surface);
+}
+.empty .od-icon { --od-icon-size: 40px; color: var(--text-3); }
+.empty h2 { font-size: 16px; font-weight: 600; margin: 0; }
+.empty p { font-size: 13px; color: var(--text-2); max-width: 52ch; margin: 0; }
+
+/* ---------- bottom bar ---------- */
+footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 8px 16px;
+  gap: 10px;
+}
+.selection-stats { font: 13px var(--mono); color: var(--text); min-width: 0; }
+.selection-stats .warn { color: var(--warning); }
+.export-hint { font: 12px var(--mono); color: var(--text-3); align-self: center; margin-right: 4px; }
+.selection-stats .err { color: var(--danger); }
+.selection-stats .ok { color: var(--success); }
+
+/* ---------- export view ---------- */
+/* sticky danger row: pinned under the header, inside the scroll region so it can never cover the footer */
+.export-action-row {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px;
+  min-width: 0;
+}
+.export-status-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 12px var(--mono);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.export-actions { display: flex; align-items: center; gap: 8px; flex: none }
+.export-actions .btn { flex: none; white-space: nowrap; height: 36px }
+.export-actions .btn-ghost-mini { color: var(--text-3) }
+.export-view-body { padding-top: 10px }
+@media (max-width: 767px) {
+  footer { flex-wrap: wrap; row-gap: 8px; }
+  footer #selectionStats {
+    flex: 1 1 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  footer { display: grid; grid-template-columns: 1fr auto auto; align-items: center; }
+  footer #selectionStats { grid-column: 1 / -1; }
+  footer .btn { flex: 0 0 auto; }
+  footer #logToggle { padding: 6px 9px; grid-column: 1; justify-self: start; }
+}
+.log-narrow { display: none; }
+@media (max-width: 420px) {
+  .log-wide { display: none; }
+  .log-narrow { display: inline; }
+  footer #logToggle { padding: 6px 8px; }
+}
+.cancel-narrow, .simulate-narrow { display: none }
+@media (max-width: 420px) {
+  .export-action-row { padding: 8px 10px; gap: 8px }
+  .export-actions .btn { padding: 5px 9px; font-size: 12px }
+  .cancel-wide, .simulate-wide { display: none }
+  .cancel-narrow, .simulate-narrow { display: inline }
+}
+.progress-track {
+  height: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 300ms ease-out;
+}
+
+.album-step {
+  display: grid;
+  grid-template-columns: 22px minmax(120px, 1fr) 8ch 8ch;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.album-step:last-child { border-bottom: none; }
+.state-mark { font: 12px var(--mono); color: var(--text-2); text-align: center; }
+.state-mark.done { color: var(--success); }
+.state-mark.copying { color: var(--accent); }
+.state-mark.error { color: var(--danger); }
+
+.log {
+  font: 12px/1.5 var(--mono);
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  max-height: 160px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.log .l-copy { color: #7cc5f0; }
+.log .l-sort { color: #e5c76b; }
+.log .l-clean { color: #9aa3b2; }
+.log .l-error { color: var(--danger); }
+
+/* ---------- dialog ---------- */
+dialog {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  padding: 20px;
+  max-width: 440px;
+  width: calc(100vw - 32px);
+}
+dialog::backdrop { background: rgba(6,6,8,0.55); }
+dialog h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+dialog p { margin: 0 0 16px; font-size: 13px; color: var(--text-2); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------- summary / error ---------- */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.summary-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+.summary-stat .num { font: 18px var(--mono); color: var(--text); }
+.summary-stat .cap { font-size: 12px; color: var(--text-2); }
+
+.error-box {
+  max-width: 780px;
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.45);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.error-box h3 { color: var(--danger); font-size: 15px; margin: 0 0 6px; overflow-wrap: anywhere; }
+.error-box p { color: var(--text); margin: 0 0 8px; overflow-wrap: anywhere; }
+.error-box .error-label { font-size: 12px; color: var(--text-3); margin: 10px 0 4px; }
+.error-box.warn { background: rgba(251,191,36,0.07); border-color: rgba(251,191,36,0.45); }
+.error-box.warn h3 { color: var(--warning); }
+.error-actions { flex-wrap: wrap; gap: 8px; max-width: 780px; }
+.error-actions .btn, .error-review .btn { flex: 0 0 auto; min-width: 0; white-space: nowrap; }
+.error-review { flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 0; opacity: .75; }
+.error-box .error-cause { font-size: 13px; }
+.error-box .error-card, .error-box .error-remedy { color: var(--text-2); }
+
+/* ---------- mobile collapse ---------- */
+/* ---------- sortable column headers ---------- */
+.hdr-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+  text-align: left;
+}
+.hdr-sort:hover { color: var(--text); }
+.hdr-sort[data-active="true"] { color: var(--text); }
+.hdr-sort .arrow { font-size: 9px; line-height: 1; opacity: .9; }
+.hdr-meta .hdr-sort { justify-content: flex-end; }
+/* the format chip starts at the column edge, the numbers end on it */
+.hdr-meta .hdr-format { justify-content: flex-start; }
+
+/* ---------- toolbar + filter sheet ---------- */
+.list-tools { display: flex; flex-direction: column; gap: 8px; }
+.tools-main { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.tools-main .search-wrap { flex: 1 1 220px; min-width: 0; }
+.filters-toggle { display: none; }
+.filters-toggle .count { margin-left: 6px; font: 11px var(--mono); color: var(--accent); }
+.filters-panel { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filters-panel .sheet-head { display: none; }
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(6,8,12,.55); z-index: 39; display: none; }
+.sheet-backdrop.open { display: block; }
+
+/* ---------- contextual progress ---------- */
+.stage-list { display: flex; align-items: center; gap: 0; flex-wrap: wrap; padding: 4px 2px 8px; position: relative }
+.stage-conn {
+  flex: 1 1 14px; min-width: 10px; height: 1px;
+  background: var(--border-strong); align-self: center;
+}
+.stage-conn.done { background: var(--success); }
+.stage-chip.done { color: var(--text-2); }
+.stage-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-3);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 4px 10px; background: var(--surface);
+  min-height: 28px;
+}
+.stage-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .45; }
+.stage-chip.active { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+.stage-chip.active .dot { opacity: 1; background: var(--accent); }
+.stage-chip.done { color: var(--text-2); }
+.stage-chip.done .dot { opacity: .9; background: var(--success); }
+.stage-chip.future { color: var(--text-3); }
+.progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.progress-big { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+.progress-sub { font-size: 12px; color: var(--text-2); }
+.album-step { min-width: 0; }
+.queue { gap: 4px; }
+.album-step > .od-truncate { min-width: 0; }
+.album-step {
+  display: grid;
+  grid-template-columns: 22px minmax(120px, 1fr) 8ch 8ch;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  transition: opacity 150ms ease-out, background 150ms ease-out;
+}
+.album-step:last-child { border-bottom: none; }
+.album-step.done { opacity: .5; color: var(--text-3); border-left: 2px solid transparent; }
+.album-step.pending { opacity: .75; color: var(--text-2); }
+.album-step.active {
+  background: var(--surface-2);
+  border-left: 2px solid var(--accent);
+  font-weight: 500;
+  opacity: 1;
+}
+.album-step.done .state-mark { color: var(--success); }
+.album-step.active .state-mark { color: var(--accent); }
+.album-step.pending .state-mark { color: var(--text-3); }
+.state-mark { font: 12px var(--mono); color: var(--text-2); text-align: center; }
+.state-mark.done { color: var(--success); }
+.state-mark.copying { color: var(--accent); }
+.state-mark.error { color: var(--danger); }
+.state-mark.skipped { color: var(--text-3); }
+.current-item {
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
+  padding: 10px 12px;
+}
+.current-item .ci-title { font-size: 16px; font-weight: 600; }
+.current-item .ci-sub { font: 12px var(--mono); color: var(--text-2); margin-top: 3px; }
+.current-item .ci-file { font: 11px var(--mono); color: var(--text-3); margin-top: 4px; max-width: 100%; }
+.current-item .ci-track { height: 4px; margin-top: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.current-item .ci-track .progress-fill { background: var(--accent); }
+.current-item .ci-track { height: 4px; margin-top: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.current-item .ci-track .progress-fill { background: var(--accent); }
+.ci-track { height: 4px; margin-top: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden }
+.ci-track .progress-fill { background: var(--accent) }
+.eta { font: 12px var(--mono); color: var(--text-2); }
+.terminal {
+  font: 12px/1.55 var(--mono);
+  background: #0b0e13;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  max-height: 190px;
+  overflow-y: auto;
+  color: #9fb0c4;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 767px) {
+  header .od-row { flex-wrap: wrap; row-gap: 6px; min-width: 0 }
+  .header-lines { flex-wrap: wrap }
+  .header-left { flex: 1 1 100%; min-width: 0 }
+  .header-title { font-size: 17px; line-height: 1.3; overflow-wrap: normal; min-width: 0 }
+  .header-stats { white-space: normal; flex: 1 1 100%; min-width: 0 }
+  .header-right { flex: 1 1 100%; justify-content: flex-start; min-width: 0 }
+  .header-right .select-compact { flex: 1 1 160px; width: auto; max-width: none; min-width: 0; min-height: 44px; height: auto }
+  .header-right .btn { flex: none; white-space: nowrap; height: auto; min-height: 44px }
+  #switcherRow { flex-wrap: wrap; gap: 4px }
+  .switcher-hint { flex: 1 1 100% }
+  .switcher-hint + .btn-ghost-mini,
+  #switcherRow .btn-ghost-mini { flex: none }
+
+  .list-header { display: none; }
+  .row {
+    grid-template-columns: 18px 36px minmax(0, 1fr);
+    grid-template-areas:
+      "chk cover title"
+      "chk cover meta";
+    align-items: center;
+    row-gap: 2px;
+    column-gap: 10px;
+    height: auto;
+    padding: 6px 10px;
+  }
+  .row > input[type="checkbox"] { grid-area: chk; align-self: center; }
+  .row .cover-tile { grid-area: cover; width: 36px; height: 36px; }
+  .row .title-cell {
+    grid-area: title;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row .meta-cell {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    font-size: 11px;
+  }
+  .artist-cell { display: none; }
+  .year-cell, .tracks-cell, .size-cell { text-align: left; }
+  .row .tracks-cell::after { content: " тр."; color: var(--text-3); }
+
+  .filter-bar { flex-wrap: wrap; padding: 8px 12px; }
+  .search-wrap { flex: 1 1 100%; min-width: 0; }
+
+  .filters-toggle { display: inline-flex; align-items: center; gap: 6px; }
+  .filters-panel {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    max-height: 82vh; overflow-y: auto;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border-strong);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -20px 40px rgba(0,0,0,.45);
+    padding: 14px 14px 20px;
+    display: none;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 12px;
+    overflow-x: hidden;
+  }
+  .filters-panel.open { display: flex; }
+  .filters-panel .sheet-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; }
+  .filters-panel > * { flex: 0 0 auto; min-width: 0; }
+  .filters-panel select,
+  .filters-panel input[type="search"],
+  .filters-panel input[type="number"] { max-width: none; width: 100%; }
+  .filters-panel .year-range { width: 100%; }
+  .filters-panel .year-range label { flex: 1 1 0; }
+  .filters-panel .year-range input { max-width: none; }
+  .filters-panel .view-switch { width: 100%; }
+  .filters-panel .view-switch button { flex: 1 1 0; text-align: center; }
+  .filters-panel .chip-rail { flex-wrap: wrap; }
+  header { padding: 8px 12px; }
+  main { padding: 8px 12px 12px; }
+  footer { padding: 8px 12px; flex-wrap: wrap; gap: 8px; }
+  .header-right .btn-ghost-mini { padding: 6px 8px; }
+}
+
+/* ---------- narrow floor: 380px, no horizontal scroll ---------- */
+@media (max-width: 639px) {
+  .cards-grid { grid-template-columns: 1fr; }
+  .card { grid-template-columns: 40px 1fr; grid-template-rows: auto; height: auto; min-height: 96px; }
+  .card-cover-wrap { position: relative; aspect-ratio: auto; width: 40px; height: 40px; border-radius: var(--radius); overflow: visible; }
+  .card-cover { width: 40px; height: 40px; border-radius: var(--radius); }
+  .card-cover .od-icon { --od-icon-size: 20px; }
+  .card-cover.placeholder .ph-glyph { display: grid }
+  .card-cover.placeholder .ph-init { display: none }
+  .card-cover.placeholder .ph-glyph .od-icon { --od-icon-size: 20px; color: var(--text-3) }
+  .card-check { top: 2px; left: 2px; }
+  .corner-mark { top: 2px; right: 2px; font-size: 9px; padding: 1px 5px; }
+  .card-body { grid-template-columns: 1fr; padding: 6px 8px 8px; gap: 2px; }
+  .card-group-header { grid-column: 1 / -1; }
+}
+
+@media (max-width: 420px) {
+  body { font-size: 13px; }
+  .header-title { font-size: 16px; }
+  .header-stats { font-size: 11px; }
+  .header-lines { gap: 4px; }
+  header { padding: 6px 10px; }
+  .header-right .select-compact { flex: 1 1 120px; }
+
+  .filter-bar { gap: 6px; padding: 6px 10px; }
+  .filter-bar > * { min-width: 0; }
+  .view-switch { flex: 1 1 100%; }
+  .view-switch button { flex: 1 1 0; text-align: center; }
+
+  .row { grid-template-columns: 16px 32px minmax(0, 1fr); column-gap: 8px; padding: 5px 8px; }
+  .row .cover-tile { width: 32px; height: 32px; }
+  .row .title-cell { font-size: 12px; }
+  .row .meta-cell { font-size: 10.5px; }
+  .row input[type="checkbox"] { width: 13px; height: 13px; }
+
+  .card { min-height: 92px; }
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+  .error-actions .btn, .error-review .btn { padding: 5px 9px; font-size: 12px; }
+  dialog { width: calc(100vw - 16px); padding: 14px; }
+}
+</style>
+</head>
+<body>
+<div class="od-screen">
+  <header class="od-stack">
+    <div class="header-lines">
+      <div class="header-left">
+        <div class="header-title" style="display:flex;align-items:center"><svg viewBox="0 0 2048 2048" width="20" height="20" aria-hidden="true" style="vertical-align:-4px;margin-right:8px;flex:none"><path transform="translate(0,0)" fill="#4AA8FF" d="M 649.402 366.396 C 658.717 365.139 673.918 365.9 683.683 365.918 L 742.62 366.039 L 924.622 365.914 L 1079.26 365.936 C 1098.94 365.94 1142.87 364.848 1160.64 367.285 C 1182.82 370.498 1203.73 379.582 1221.22 393.595 C 1233.22 403.337 1253.97 425.791 1265.75 437.875 L 1342.46 516.122 L 1435.08 609.435 C 1448.87 623.571 1465.88 638.603 1477.4 654.475 C 1504.05 691.208 1500.77 734.232 1500.77 777.055 L 1500.75 872.32 L 1500.72 1178.85 L 1500.74 1443.06 L 1500.81 1524.62 C 1500.82 1542.1 1501.33 1564.95 1499.37 1581.99 C 1496.81 1604.19 1487.72 1625.13 1473.24 1642.16 C 1434.97 1687.34 1393.32 1683.33 1340.39 1683.22 L 1245.68 1683.05 L 947.106 1683.08 L 743.438 1683.16 L 684.983 1683.35 C 673.183 1683.41 658.385 1684.15 646.969 1682.54 C 592.801 1674.9 548.905 1628.27 547.575 1573.03 C 546.746 1538.61 547.352 1503.94 547.268 1469.46 L 547.364 1242.38 L 547.115 1094.69 C 547.051 1073.96 547.025 1053.23 547.05 1032.5 C 547.071 1015.28 548.019 1000.47 560.439 987.064 C 569.18 977.552 581.432 972.029 594.349 971.779 C 607.202 971.574 619.597 976.552 628.738 985.591 C 645.9 1002.48 643.95 1027.68 643.932 1049.75 C 643.918 1066.67 643.9 1083.58 643.861 1100.5 L 643.774 1444.06 L 643.484 1534.8 C 643.433 1549.02 642.945 1565.18 644.142 1579.37 C 644.455 1583.09 648.444 1585.19 651.579 1587.29 L 1157.13 1587.18 L 1311.85 1587.08 C 1338.98 1587.1 1366.57 1587.37 1393.72 1586.97 C 1398.44 1586.9 1399.62 1585.88 1402.63 1582.48 C 1405.96 1570.46 1404.52 1532.42 1404.45 1517.73 L 1404.4 1427.84 L 1404.88 959.408 L 1404.75 798.692 C 1404.71 771.613 1405.11 743.041 1403.66 715.982 C 1403.37 710.449 1401.55 707.918 1397.73 703.957 C 1384.19 689.915 1369.94 676.404 1356.3 662.419 C 1315.43 620.742 1274.26 579.346 1232.82 538.235 C 1217.51 522.917 1202.32 507.489 1187.24 491.95 C 1178.98 483.506 1170.38 474.182 1161.34 466.631 C 1157.75 463.635 1152.67 463.281 1147.97 463.327 C 1113.51 463.666 1078.96 463.921 1044.51 463.907 L 792.818 463.982 L 695.765 463.892 C 680.244 463.87 663.319 463.336 647.949 464.867 C 642.159 465.444 643.627 496.204 643.554 501.959 C 643.391 514.687 643.534 527.621 643.53 540.389 L 643.721 667.116 C 643.796 688.643 644.646 711.57 642.722 732.933 C 640.873 753.464 622.197 772.842 601.565 775.797 C 589.767 777.493 577.789 774.293 568.41 766.938 C 542.158 746.644 547.087 715.79 547.293 686.359 L 547.784 610.971 L 547.43 518.272 C 547.357 500.761 546.544 474.072 549.392 457.487 C 552.538 438.965 560.411 421.568 572.25 406.98 C 591.9 382.978 618.777 369.529 649.402 366.396 z"/><path transform="translate(0,0)" fill="#4AA8FF" d="M 1037.35 599.218 C 1094.33 598.764 1087.67 653.085 1102.79 691.492 C 1124.44 746.503 1163.02 794.552 1211 828.93 C 1232.5 844.334 1256.76 853.918 1276.41 871.349 C 1307.84 900.026 1297.21 942.752 1298.98 980.546 C 1299.53 992.401 1299.89 1012.18 1297.26 1022.97 C 1295.03 1032.34 1290.25 1040.91 1283.46 1047.74 C 1274.2 1056.91 1261.46 1061.01 1248.62 1060.89 C 1236.75 1060.8 1225.41 1055.92 1217.19 1047.35 C 1211.89 1041.91 1205.62 1030.76 1204.75 1023.56 C 1201.5 996.781 1203.21 961.551 1203.48 934.187 C 1166.22 916.313 1116.94 886.284 1091.81 853.797 C 1090.82 867.922 1091.19 884.59 1091.17 898.946 L 1091.1 971.389 L 1091.17 1200.16 L 1091.22 1263.72 C 1091.23 1288.38 1092.56 1305.36 1087.27 1329.74 C 1074.98 1370.84 1048.53 1404 1013.07 1427.86 C 969.612 1457.45 916.176 1468.56 864.53 1458.72 C 854.183 1456.68 843.401 1453.88 833.853 1449.49 C 722.811 1398.38 738.773 1269.47 835.083 1211.49 C 887.08 1180.19 936.638 1172.6 996.021 1185.7 L 995.45 804.659 L 995.793 701.415 C 995.782 681.744 995.379 661.944 996.262 642.308 C 997.344 618.23 1014.99 603.75 1037.35 599.218 z"/></svg><span>Экспорт на Snowsky ECHO <small>панель копирования на microSD</small></span></div>
+        <div class="header-stats" id="headerStats">1239 альбомов · 12616 файлов · 271 ГБ · обновлено 30.11.2026</div>
+      </div>
+      <div class="od-row header-right">
+        <select class="select-compact" id="volumeSelect" aria-label="Съёмный том">
+          <option value="/Volumes/ECHO">ECHO · 35.8 ГБ свободно</option>
+        </select>
+        <button class="btn btn-ghost-mini" id="refreshBtn" type="button" aria-label="Повторно скачать манифест">Обновить</button>
+      </div>
+    </div>
+    <div class="od-row header-right" id="switcherRow" data-review-only hidden>
+      <span class="switcher-hint"><svg class="od-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M8 3v5l3 2"/></svg>&nbsp;обзор прототипа</span>
+      <button class="btn btn-ghost-mini" data-switch="no-card" type="button">Нет карты</button>
+        <button class="btn btn-ghost-mini" data-switch="library" type="button">Библиотека</button>
+        <button class="btn btn-ghost-mini" data-switch="selecting" type="button">Выбор</button>
+        <button class="btn btn-ghost-mini" data-switch="preparing" type="button">Подготовка</button>
+        <button class="btn btn-ghost-mini" data-switch="scanning" type="button">Скан карты</button>
+        <button class="btn btn-ghost-mini" data-switch="exporting" type="button">Экспорт</button>
+        <button class="btn btn-ghost-mini" data-switch="done" type="button">Готово</button>
+        <button class="btn btn-ghost-mini" data-switch="error" type="button">Ошибка</button>
+    </div>
+  </header>
+
+  <main class="od-scroll">
+    <div class="view" id="view"></div>
+  </main>
+
+  <footer class="od-row">
+    <div class="od-fill selection-stats" id="selectionStats">Ничего не выбрано</div>
+    <button class="btn btn-ghost-mini" type="button" id="logToggle" hidden aria-expanded="false"><svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6.5l2 2-2 2M8.5 10.5h3"/></svg><span class="btn-label log-wide" id="logToggleLabel">Показать журнал</span><span class="btn-label log-narrow">Журнал</span></button>
+    <button class="btn" id="ejectBtn" type="button">Извлечь карту</button>
+    <span class="export-hint" id="exportHint"></span>
+    <button class="btn btn-primary" id="exportBtn" type="button" disabled>Экспорт</button>
+  </footer>
+</div>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <h3 id="confirmTitle"></h3>
+  <p id="confirmBody"></p>
+  <div class="dialog-actions">
+    <button class="btn" id="confirmCancel" type="button">Отмена</button>
+    <button class="btn btn-primary" id="confirmOk" type="button">OK</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+
+/* ---------- mock data: a filtered window of the real library (totals stay 1239 / 12616 / 271 GB) ---------- */
+
+const LIBRARY_TOTALS = { albums: 1239, files: 12616, bytes: 271 * 1024 * 1024 * 1024 };
+
+/* @type {Array<Album>} display_title is the cleaned readable title; raw keeps the real folder name. */
+const ALBUMS = [
+  { path: "Animal ДжаZ/1) Электрические альбомы (номерные)/01.1) 2002 - Animalизм [KDK Records]",
+    artist: "Animal ДжаZ", display_title: "Animalизм", raw: "01.1) 2002 - Animalизм [KDK Records]",
+    year: null, tracks: 1, size_bytes: 448809141, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: false, category: "", genre: "русский рок", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Animal ДжаZ/4) Синглы, макси-синглы, EPs/01.1) 2003 - 15 [KDK Records]",
+    artist: "Animal ДжаZ", display_title: "15", raw: "01.1) 2003 - 15 [KDK Records]",
+    year: null, tracks: 1, size_bytes: 131350112, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: false, category: "", genre: "", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Brock Berrigan/Albums/2013 - Backwards Blues",
+    artist: "Brock Berrigan", display_title: "Backwards Blues", raw: "2013 - Backwards Blues",
+    year: 2013, tracks: 20, size_bytes: 79526113, lossless: false, bits: null, samplerate: 44100, formats: [".mp3"],
+    has_cover: true, category: "", genre: "хип-хоп", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Brock Berrigan/Albums/2014 - Four Walls and an Amplifier",
+    artist: "Brock Berrigan", display_title: "Four Walls and an Amplifier", raw: "2014 - Four Walls and an Amplifier",
+    year: 2014, tracks: 17, size_bytes: 88554930, lossless: false, bits: null, samplerate: 44100, formats: [".mp3"],
+    has_cover: true, category: "", genre: "хип-хоп", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Brock Berrigan/Mixtapes/2014 - Jetpack Jones and Brock Berrigan - Shades Of Mary",
+    artist: "Brock Berrigan", display_title: "Shades Of Mary", raw: "2014 - Jetpack Jones and Brock Berrigan - Shades Of Mary",
+    year: 2014, tracks: 17, size_bytes: 99235789, lossless: false, bits: null, samplerate: 44100, formats: [".mp3"],
+    has_cover: false, category: "", genre: "", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Claire Laffut/Claire Laffut - 2021 - Bleu [FLAC]",
+    artist: "Claire Laffut", display_title: "Bleu", raw: "Claire Laffut - 2021 - Bleu [FLAC]",
+    year: 2021, tracks: 13, size_bytes: 331350016, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "", genre: "поп", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Red Hot Chili Peppers/Red Hot Chili Peppers - The Getaway (2016) [FLAC24]",
+    artist: "Red Hot Chili Peppers", display_title: "The Getaway", raw: "Red Hot Chili Peppers - The Getaway (2016) [FLAC24]",
+    year: 2016, tracks: 13, size_bytes: 1428185408, lossless: true, bits: 24, samplerate: 96000, formats: [".flac"],
+    has_cover: true, category: "rock", genre: "рок", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Cam Cole/Cam Cole - Unleash (2023) [FLAC] (24bit-44.1kHz)",
+    artist: "Cam Cole", display_title: "Unleash", raw: "Cam Cole - Unleash (2023) [FLAC] (24bit-44.1kHz)",
+    year: 2023, tracks: 11, size_bytes: 1207959552, lossless: true, bits: 24, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "", genre: "рок", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Gidge/Gidge - New Light (2020) - WEB FLAC",
+    artist: "Gidge", display_title: "New Light", raw: "Gidge - New Light (2020) - WEB FLAC",
+    year: 2020, tracks: 9, size_bytes: 402653184, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "electronic", genre: "электроника", on_card: true, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Louie Zong/RAT TAXI",
+    artist: "Louie Zong", display_title: "RAT TAXI", raw: "RAT TAXI",
+    year: 2019, tracks: 8, size_bytes: 220000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "", genre: "электроника", on_card: false, dup_group: "rat-taxi", dup_of: null, best_edition: true },
+  { path: "Louie Zong/RAT TAXI (MP3 320)",
+    artist: "Louie Zong", display_title: "RAT TAXI", raw: "RAT TAXI (MP3 320)",
+    year: 2019, tracks: 8, size_bytes: 55000000, lossless: false, bits: null, samplerate: 44100, formats: [".mp3"],
+    has_cover: true, category: "", genre: "электроника", on_card: false, dup_group: "rat-taxi", dup_of: "Louie Zong/RAT TAXI", best_edition: false },
+  { path: "Пошлая Молли/2018 - Пошлая Молли [FLAC]",
+    artist: "Пошлая Молли", display_title: "Пошлая Молли", raw: "2018 - Пошлая Молли [FLAC]",
+    year: 2018, tracks: 10, size_bytes: 310000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "", genre: "русский рок", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Марина Минаева/Марина Минаева - Синглы",
+    artist: "Марина Минаева", display_title: "Синглы", raw: "Марина Минаева - Синглы",
+    year: null, tracks: 6, size_bytes: 62000000, lossless: false, bits: null, samplerate: 44100, formats: [".mp3"],
+    has_cover: false, category: "", genre: "", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Various/2011 - Untitled [WEB]",
+    artist: "Various", display_title: "Untitled", raw: "2011 - Untitled [WEB]",
+    year: null, tracks: 14, size_bytes: 512000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: false, category: "", genre: "", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Nils Frahm/2013 - Spaces [FLAC]",
+    artist: "Nils Frahm", display_title: "Spaces", raw: "2013 - Spaces [FLAC]",
+    year: 2013, tracks: 11, size_bytes: 980000000, lossless: true, bits: 24, samplerate: 48000, formats: [".flac"],
+    has_cover: true, category: "classical", genre: "классика", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Gorillaz/2010 - Plastic Beach [FLAC]",
+    artist: "Gorillaz", display_title: "Plastic Beach", raw: "2010 - Plastic Beach [FLAC]",
+    year: 2010, tracks: 16, size_bytes: 760000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "", genre: "альтернатива", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Gorillaz/2010 - Plastic Beach [MP3 320]",
+    artist: "Gorillaz", display_title: "Plastic Beach", raw: "2010 - Plastic Beach [MP3 320]",
+    year: 2010, tracks: 16, size_bytes: 188000000, lossless: false, bits: null, samplerate: 44100, formats: [".mp3"],
+    has_cover: true, category: "", genre: "альтернатива", on_card: false, dup_group: "plastic-beach", dup_of: "Gorillaz/2010 - Plastic Beach [FLAC]", best_edition: false },
+  { path: "Moderat/2013 - II [FLAC]",
+    artist: "Moderat", display_title: "II", raw: "2013 - II [FLAC]",
+    year: 2013, tracks: 10, size_bytes: 540000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "electronic", genre: "электроника", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Sufjan Stevens/2015 - Carrie and Lowell [FLAC]",
+    artist: "Sufjan Stevens", display_title: "Carrie and Lowell", raw: "2015 - Carrie and Lowell [FLAC]",
+    year: 2015, tracks: 11, size_bytes: 410000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "", genre: "фолк", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "FKA twigs/2014 - LP1 [FLAC]",
+    artist: "FKA twigs", display_title: "LP1", raw: "2014 - LP1 [FLAC]",
+    year: 2014, tracks: 11, size_bytes: 470000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "", genre: "поп", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Autechre/2013 - Exai [FLAC24]",
+    artist: "Autechre", display_title: "Exai", raw: "2013 - Exai [FLAC24]",
+    year: 2013, tracks: 17, size_bytes: 2100000000, lossless: true, bits: 24, samplerate: 96000, formats: [".flac"],
+    has_cover: true, category: "electronic", genre: "электроника", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Khruangbin/2015 - The Universe Smiles Upon You [FLAC]",
+    artist: "Khruangbin", display_title: "The Universe Smiles Upon You", raw: "2015 - The Universe Smiles Upon You [FLAC]",
+    year: 2015, tracks: 10, size_bytes: 500000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "jazz", genre: "джаз", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Sault/2020 - Untitled (Black Is) [FLAC]",
+    artist: "Sault", display_title: "Untitled (Black Is)", raw: "2020 - Untitled (Black Is) [FLAC]",
+    year: 2020, tracks: 12, size_bytes: 430000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: false, category: "", genre: "соул", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Yussef Dayes/2023 - Black Classical Music [FLAC]",
+    artist: "Yussef Dayes", display_title: "Black Classical Music", raw: "2023 - Black Classical Music [FLAC]",
+    year: 2023, tracks: 14, size_bytes: 900000000, lossless: true, bits: 24, samplerate: 48000, formats: [".flac"],
+    has_cover: true, category: "jazz", genre: "джаз", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Tame Impala/2015 - Currents [FLAC]",
+    artist: "Tame Impala", display_title: "Currents", raw: "2015 - Currents [FLAC]",
+    year: 2015, tracks: 13, size_bytes: 620000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "", genre: "психоделия", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Slowdive/2017 - Slowdive [FLAC]",
+    artist: "Slowdive", display_title: "Slowdive", raw: "2017 - Slowdive [FLAC]",
+    year: 2017, tracks: 8, size_bytes: 380000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "", genre: "шугейз", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Oklou/2021 - Galore [FLAC]",
+    artist: "Oklou", display_title: "Galore", raw: "2021 - Galore [FLAC]",
+    year: 2021, tracks: 12, size_bytes: 350000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "", genre: "электроника", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Burial/2007 - Untrue [FLAC]",
+    artist: "Burial", display_title: "Untrue", raw: "2007 - Untrue [FLAC]",
+    year: 2007, tracks: 13, size_bytes: 470000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "electronic", genre: "драм-н-бейс", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Lolina/2018 - The Smoke [FLAC]",
+    artist: "Lolina", display_title: "The Smoke", raw: "2018 - The Smoke [FLAC]",
+    year: 2018, tracks: 9, size_bytes: 330000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: false, category: "", genre: "", on_card: false, dup_group: null, dup_of: null, best_edition: true },
+  { path: "Jlin/2017 - Black Origami [FLAC]",
+    artist: "Jlin", display_title: "Black Origami", raw: "2017 - Black Origami [FLAC]",
+    year: 2017, tracks: 14, size_bytes: 690000000, lossless: true, bits: 16, samplerate: 44100, formats: [".flac"],
+    has_cover: true, category: "electronic", genre: "футворк", on_card: false, dup_group: null, dup_of: null, best_edition: true }
+];
+
+function fmtBytes(n) {
+  /* a missing or non-finite size must never reach the screen as "NaN" */
+  if (!Number.isFinite(n) || n < 0) n = 0;
+  if (n < 1024) return "0 B";
+  if (n >= 1024 * 1024 * 1024) return (n / (1024 * 1024 * 1024)).toFixed(1) + " GB";
+  if (n >= 1024 * 1024) return Math.round(n / (1024 * 1024)) + " MB";
+  return Math.round(n / 1024) + " kB";
+}
+function fmtBytesRU(n) {  return fmtBytes(n).replace(" GB", " ГБ").replace(" MB", " МБ").replace(" kB", " кБ");
+}
+
+function pluralRu(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+  return many;
+}
+function albumsRu(n) { return n + " " + pluralRu(n, "альбом", "альбома", "альбомов"); }
+function albumOrdinal(j) { return (j.copied + 1) + "-м"; }
+function albumOrdinalGen(j) { return (j.copied + 1) + "-го"; }
+
+const ERROR_CODES = ["card-removed", "no-space", "permission", "source-missing", "read-error", "unknown"];
+
+const ERROR_MAP = {
+  "card-removed": {
+    tone: "danger",
+    actions: ["retry", "back"],
+    title: "Карта извлечена во время экспорта",
+    cause: (j) => "Том ECHO исчез на " + albumOrdinal(j) + " альбоме: карту извлекли, пока копирование ещё шло.",
+    card: (j) => j.copied > 0
+      ? "На карте целые " + albumsRu(j.copied) + ", для них копирование и наведение порядка уже завершены. Недописанный альбом на карту не попал, частичных файлов на ней не осталось."
+      : "На карту ещё ничего не записано: недописанный альбом удалён целиком, частичных файлов не осталось.",
+    remedy: "Вставьте карту обратно, дождитесь, пока панель снова увидит том ECHO, и нажмите «Повторить»."
+  },
+  "no-space": {
+    tone: "warning",
+    actions: ["back"],
+    title: "На карте закончилось место",
+    cause: (j) => "На " + albumOrdinal(j) + " альбоме на карте не хватило места, копирование остановилось.",
+    card: (j) => j.copied > 0
+      ? "Уже скопированные " + albumsRu(j.copied) + " на карте целые, недописанный альбом удалён целиком, частичных файлов не осталось."
+      : "На карту ещё ничего не записано: места не хватило с первого альбома.",
+    remedy: "Освободите место на карте: удалите с неё несколько ненужных альбомов, затем запустите экспорт заново."
+  },
+  "permission": {
+    tone: "danger",
+    actions: ["back"],
+    title: "Нет доступа к папке на NAS",
+    cause: (j) => "Панель не смогла прочитать папку " + albumOrdinalGen(j) + " альбома на NAS: доступ к ней закрыт или папка пропала.",
+    card: (j) => j.copied > 0
+      ? "На карте целые " + albumsRu(j.copied) + ", до " + albumOrdinalGen(j) + " альбома на карту ничего нового не записано."
+      : "На карту ещё ничего не записано: до пропавшей папки копирование не дошло.",
+    remedy: "Откройте доступ к папке на NAS и запустите экспорт заново."
+  },
+  "source-missing": {
+    tone: "danger",
+    actions: ["skip", "back"],
+    title: "Альбом пропал из библиотеки",
+    cause: (j) => "Папка " + albumOrdinalGen(j) + " альбома больше не находится на NAS, её удалили или переименовали.",
+    card: (j) => j.copied > 0
+      ? "На карте целые " + albumsRu(j.copied) + ", пропавший альбом на карту не записывался."
+      : "На карту ещё ничего не записано: пропавший альбом в экспорт не попал.",
+    remedy: "Пропустите этот альбом и продолжайте экспорт остальных."
+  },
+  "read-error": {
+    tone: "danger",
+    actions: ["retry", "back"],
+    title: "Ошибка чтения с NAS",
+    cause: (j) => "При чтении " + albumOrdinalGen(j) + " альбома с NAS не удалось прочитать файл целиком.",
+    card: (j) => j.copied > 0
+      ? "Скопированные " + albumsRu(j.copied) + " на карте целые, недописанный альбом удалён, частичных файлов не осталось."
+      : "На карту ещё ничего не записано: сбой случился на первом альбоме.",
+    remedy: "Попробуйте ещё раз, повторное чтение часто помогает. Если ошибка повторяется, проверьте файл на NAS."
+  },
+  "unknown": {
+    tone: "danger",
+    actions: ["back"],
+    title: "Экспорт остановлен",
+    cause: (j) => "Экспорт остановлен на " + albumOrdinal(j) + " альбоме. Причина не распознана, журнал содержит подробности.",
+    card: (j) => j.copied > 0
+      ? "Скопированные " + albumsRu(j.copied) + " на карте целые, недописанный альбом не остался на ней частичными файлами."
+      : "На карту ещё ничего не записано: остановилось на первом альбоме.",
+    remedy: "Вернитесь к списку и запустите экспорт заново; если повторится, посмотрите журнал этой сессии."
+  }
+};
+
+function qualityTag(a) {
+  if (!a.lossless) return a.formats.includes(".mp3") ? "MP3 320" : "MP3";
+  if (a.bits && a.samplerate) return a.bits + "/" + Math.round(a.samplerate / 1000);
+  return "FLAC";
+}
+
+function cardMeta(a) {
+  const parts = [
+    a.year !== null ? String(a.year) : "\u2014",
+    qualityTag(a),
+    fmtBytesRU(a.size_bytes)
+  ];
+  return parts.join(" \u00b7 ");
+}
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- localStorage preference keys (see INTEGRATION.md) ---------- */
+const STORE = {
+  viewMode: "echo.viewMode",
+  groupMode: "echo.groupMode"
+};
+
+function storeGet(key, fallback) {
+  try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+}
+function storeSet(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable in a blocked preview */ }
+}
+
+/* Review aids (state switcher, simulated failure, error cycling) are visible in
+   the standalone mock and switched off by the Flask template in production. */
+const DEV = window.MUSIC_EXPORT_DEV !== false;
+
+/* Column widths live in CSS variables so the header and every row resize
+   together; the choice is kept per browser. */
+const COLUMN_VARS = { artist: "--col-artist", year: "--col-year", format: "--col-format",
+                      tracks: "--col-tracks", size: "--col-size" };
+const COLUMN_MIN = { artist: 80, year: 34, format: 60, tracks: 28, size: 52 };
+const COLUMN_STORE = "mx.columnWidths";
+
+const state = {
+  view: "library",
+  cardMounted: false,   /* unknown until /api/volumes answers */
+  demo: false,
+  viewMode: storeGet(STORE.viewMode, "list"),
+  groupMode: storeGet(STORE.groupMode, "none"),
+  /* collapse state is per grouping mode and lives in memory only: a reload starts fully collapsed */
+  collapsed: { none: {}, artist: {}, year: {}, genre: {} },
+  query: "",
+  queryRaw: "",
+  format: "all",
+  yearFrom: "",
+  yearTo: "",
+  coverOnly: false,
+  dupOnly: false,
+  sort: "artist",
+  sortDir: "asc",
+  filtersOpen: false,
+  terminalOpen: false,
+  selection: new Set(),
+  exportJob: null,
+  confirm: null
+};
+
+const CATEGORIES = Array.from(new Set(ALBUMS.map((a) => a.category))).filter(Boolean).sort();
+
+function filtered() {
+  let rows = ALBUMS.filter((a) => {
+    if (state.query) {
+      const q = state.query.toLowerCase();
+      if (!(a.artist.toLowerCase().includes(q) || a.display_title.toLowerCase().includes(q)
+            || String(a.ost_group || "").toLowerCase().includes(q))) return false;
+    }
+    if (state.format === "lossless" && !a.lossless) return false;
+    if (state.format === "lossy" && a.lossless) return false;
+    if (state.yearFrom && String(a.year || "") < state.yearFrom) return false;
+    if (state.yearTo && String(a.year || "") > state.yearTo) return false;
+    if (state.coverOnly && !a.has_cover) return false;
+    if (state.dupOnly && !a.dup_group) return false;
+    return true;
+  });
+  const dir = state.sortDir === "desc" ? -1 : 1;
+  rows.sort((x, y) => {
+    let r = 0;
+    if (state.sort === "year") r = (x.year || 0) - (y.year || 0);
+    else if (state.sort === "size") r = x.size_bytes - y.size_bytes;
+    else if (state.sort === "tracks") r = x.tracks - y.tracks;
+    else if (state.sort === "title") r = x.display_title.localeCompare(y.display_title, "ru");
+    else r = x.artist.localeCompare(y.artist, "ru") || x.display_title.localeCompare(y.display_title, "ru");
+    if (!r) r = x.artist.localeCompare(y.artist, "ru") || x.display_title.localeCompare(y.display_title, "ru");
+    return r * dir;
+  });
+  return rows;
+}
+
+function groupRows(rows) {
+  if (state.groupMode === "none") {
+    return [{ key: "all", label: null, count: rows.length, bytes: rows.reduce((s, a) => s + a.size_bytes, 0), rows }];
+  }
+  const groups = new Map();
+  const labelOf = new Map();
+  for (const a of rows) {
+    let key, label;
+    if (state.groupMode === "artist") { key = a.artist; label = a.artist; }
+    else if (state.groupMode === "year") { key = String(a.year ?? ""); label = a.year !== null ? String(a.year) : "Без года"; }
+    else if (state.groupMode === "genre") { key = a.genre || ""; label = a.genre || "Без жанра"; }
+    else if (state.groupMode === "franchise") {
+      if (a.ost_group && a.ost_game) {
+        key = a.ost_group + "\u0001" + a.ost_game;
+        /* the franchise prefix is repeated on every row of the group, so the
+           header only needs franchise > game, not the Soundtracks level */
+        label = a.ost_group + " \u203a " + a.ost_game;
+      } else {
+        key = a.ost_group || "";
+        /* one collection per franchise: the top-level "Soundtracks" folder is
+           the same for every row, so repeating it adds nothing */
+        label = key || "Без франшизы";
+      }
+    }
+    if (!groups.has(key)) { groups.set(key, []); labelOf.set(key, label); }
+    groups.get(key).push(a);
+  }
+  let entries = Array.from(groups.entries());
+  if (state.groupMode === "artist") {
+    entries.sort((x, y) => x[0].localeCompare(y[0], "ru"));
+  } else if (state.groupMode === "year") {
+    entries.sort((x, y) => {
+      if (x[0] === "") return 1;
+      if (y[0] === "") return -1;
+      return Number(y[0]) - Number(x[0]);
+    });
+  } else if (state.groupMode === "franchise") {
+    entries.sort((x, y) => {
+      if (x[0] === "") return 1;
+      if (y[0] === "") return -1;
+      return x[0].localeCompare(y[0], "ru");
+    });
+  } else if (state.groupMode === "genre") {
+    entries.sort((x, y) => x[0].localeCompare(y[0], "ru"));
+    const noGenreIdx = entries.findIndex((e) => e[0] === "");
+    if (noGenreIdx !== -1) {
+      const [noGenre] = entries.splice(noGenreIdx, 1);
+      entries.push(noGenre);
+    }
+  }
+  return entries.map((groupKey, i) => ({
+    key: groupKey[0],
+    label: labelOf.get(groupKey[0]),
+    count: groupKey[1].length,
+    bytes: groupKey[1].reduce((s, a) => s + a.size_bytes, 0),
+    rows: groupKey[1]
+  }));
+}
+
+/* The group key is also the natural sort column: grouping by year must not
+   leave the list sorted by artist. */
+function syncSortToGroup() {
+  const map = { year: "year", artist: "artist", franchise: "artist", genre: "artist" };
+  const key = map[state.groupMode];
+  if (!key) return;
+  if (state.sort !== key || (state.groupMode === "year" && state.sortDir !== "desc")) {
+    state.sort = key;
+    state.sortDir = state.groupMode === "year" ? "desc" : "asc";
+  }
+}
+
+function isCollapsed(key) {
+  /* without grouping there is a single pseudo-group that must never collapse */
+  if (state.groupMode === "none") return false;
+  const map = state.collapsed[state.groupMode] || {};
+  return map[key] !== false;   /* groups start collapsed; only expanded ones are remembered */
+}
+function toggleCollapse(key) {
+  const map = state.collapsed[state.groupMode] || (state.collapsed[state.groupMode] = {});
+  map[key] = !(map[key] !== false);
+  render();
+}
+
+function selectedBytes() { let n = 0; for (const p of state.selection) { const a = ALBUMS.find((x) => x.path === p); if (a) n += a.size_bytes; } return n; }
+
+const ICON = {
+  music: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4v9h7"/><path d="M9 3v3l3 3"/></svg>',
+  card: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 7.5h13"/></svg>',
+  search: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg>',
+  filter: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 5h12M4 5v5M12 5v5"/><path d="M3 10l1.5 3M11 10l1.5 3"/></svg>',
+  refresh: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M8 3v5l3 2"/></svg>',
+  eject: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10M3 4l-1.5 2M13 4l1.5 2"/><path d="M6 8v5M10 8v5"/><path d="M4 8v5"/></svg>',
+  check: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5l3.3 3.4L13 5"/></svg>',
+  close: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  alert: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2.5l5 8.6H3z"/><path d="M8 11v3M8 5v1"/></svg>',
+  dup: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="4" width="8" height="7" rx="1.5"/><rect x="6.5" y="1.5" width="8" height="7" rx="1.5"/></svg>',
+  sort: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h10M5 3l3 3 3-3M5 13l3-3 3 3"/></svg>',
+  export: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l4-4 4 4M8 4v7"/></svg>',
+  disc: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="2.2"/></svg>',
+  chevronDown: '<svg class="od-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6.5l4 4 4-4"/></svg>',
+  chevronRight: '<svg class="od-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6.5 4l4 4-4 4"/></svg>',
+  scan: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 5.5V3h2.5M11.5 3H14v2.5M14 10.5V13h-2.5M4.5 13H2v-2.5"/><path d="M2 8h12"/></svg>',
+  terminal: '<svg class="od-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6.5l2 2-2 2M8.5 10.5h3"/></svg>'
+};
+
+function confirmDialog(title, body, okLabel, onOk, onCancel, cancelLabel, destructive) {
+  const dlg = $("#confirmDialog");
+  $("#confirmTitle").textContent = title;
+  $("#confirmBody").textContent = body;
+  $("#confirmOk").textContent = okLabel || "OK";
+  const cancelBtn = $("#confirmCancel");
+  cancelBtn.textContent = cancelLabel || "Отмена";
+  const okBtn = $("#confirmOk");
+  okBtn.classList.toggle("btn-danger", !!destructive);
+  okBtn.classList.toggle("btn-primary", !destructive);
+  dlg.showModal();
+  okBtn.focus();
+  const close = () => { dlg.close(); okBtn.blur(); };
+  let settled = false;
+  const finish = (fn) => { if (settled) return; settled = true; close(); if (fn) fn(); };
+  cancelBtn.onclick = () => finish(onCancel);
+  okBtn.onclick = () => finish(onOk);
+  dlg.oncancel = (ev) => { ev.preventDefault(); finish(onCancel); };
+  dlg.onclose = () => { if (!settled) { settled = true; if (onCancel) onCancel(); } };
+}
+
+function updateHeader() {
+  const stats = LIBRARY_TOTALS;
+  $("#headerStats").innerHTML =
+    stats.albums.toLocaleString("ru-RU") + " " + pluralRu(stats.albums, "альбом", "альбома", "альбомов") + " &middot; " +
+    stats.files.toLocaleString("ru-RU") + " файлов &middot; " +
+    fmtBytesRU(stats.bytes) + " &middot; обновлено 30.11.2026";
+}
+
+function updateBottomBar() {
+  const n = state.selection.size;
+  const el = $("#selectionStats");
+  if (n === 0) { el.textContent = "Ничего не выбрано"; }
+  else {
+    const bytes = selectedBytes();
+    const free = (state.volumeFree || 0) - bytes;
+    const onCard = ALBUMS.filter((a) => state.selection.has(a.path) && a.on_card).length;
+    let html = "Выбрано " + n + " &middot; " + fmtBytesRU(bytes);
+    if (onCard) html += ' &middot; <span class="warn">' + onCard + " уже на карте, будут перезаписаны</span>";
+    if (free < 0) html += ' &middot; <span class="err">не хватает ' + fmtBytesRU(-free) + "</span>";
+    else html += ' &middot; <span class="ok">свободно после: ' + fmtBytesRU(free) + "</span>";
+    el.innerHTML = html;
+  }
+  const busy = state.view === "exporting" || state.view === "preparing" || state.view === "scanning";
+  const over = state.cardMounted && state.volumeFree > 0 && n > 0 && selectedBytes() > state.volumeFree;
+  let why = "";
+  if (!state.cardMounted) why = "карта не найдена";
+  else if (n === 0) why = "ничего не выбрано";
+  else if (busy) why = "экспорт уже идёт";
+  else if (over) why = "не хватает места: нужно " + fmtBytesRU(selectedBytes()) + ", свободно " + fmtBytesRU(state.volumeFree);
+  $("#exportBtn").disabled = !!why;
+  $("#exportBtn").title = why;
+  const hint = document.getElementById("exportHint");
+  if (hint) hint.textContent = why && n > 0 ? "Экспорт недоступен: " + why : "";
+  $("#exportBtn").textContent = state.view === "exporting" ? "Экспорт идёт" : "Экспорт";
+  $("#ejectBtn").disabled = !state.cardMounted;
+  const logToggle = $("#logToggle");
+  const logLabel = $("#logToggleLabel");
+  if (logToggle && logLabel) {
+    const exporting = state.view === "exporting";
+    logToggle.hidden = !exporting;
+    if (exporting) {
+      logToggle.setAttribute("aria-expanded", state.terminalOpen ? "true" : "false");
+      logLabel.textContent = state.terminalOpen ? "Скрыть журнал" : "Показать журнал";
+    }
+  }
+  updateVolumeSelect();
+}
+
+function updateVolumeSelect() {
+  /* the only place that renders the volume picker: it reads the state the
+     data layer fills in and never invents a size of its own */
+  const sel = $("#volumeSelect");
+  if (!sel) return;
+  if (!state.volume) {
+    sel.innerHTML = '<option value="">' +
+      (state.view === "preparing" ? "Определяю карту…" : "Карта не найдена — вставьте microSD") +
+      "</option>";
+    sel.disabled = true;
+    return;
+  }
+  const name = state.volumeName || String(state.volume).split("/").pop();
+  sel.innerHTML = '<option value="' + esc(state.volume) + '">' + esc(name) + " · " +
+    fmtBytesRU(state.volumeFree) + " свободно</option>";
+  sel.disabled = false;
+}
+
+function artistInitials(artist, title) {
+  const m = String(artist).trim().match(/[^\W\d_]/u);
+  if (m) return m[0].toUpperCase();
+  const ch = String(artist).trim()[0] || String(title).trim()[0] || "";
+  return ch ? ch.toUpperCase() : "";
+}
+
+function coverTile(a) {
+  const cls = a.has_cover ? "cover-tile has-cover" : "cover-tile";
+  const art = a.has_cover
+    ? '<img src="/api/cover?path=' + encodeURIComponent(a.path) + '&size=96" alt="" loading="lazy" onerror="this.remove()">'
+    : "";
+  return '<div class="' + cls + '" aria-hidden="true">' + art + ICON.disc + "</div>";
+}
+
+function cardCover(a) {
+  if (a.has_cover) {
+    const cls = "card-cover has-cover";
+    const art = '<img src="/api/cover?path=' + encodeURIComponent(a.path) + '&size=320" alt="" loading="lazy" onerror="this.remove()">';
+    return '<div class="' + cls + '" aria-hidden="true">' + art +
+      '<span class="ph-init">' + esc(artistInitials(a.artist, a.display_title)) + "</span></div>";
+  }
+  return ('<div class="card-cover placeholder" aria-hidden="true">'
+    + '<span class="ph-glyph">' + ICON.disc + "</span>"
+    + '<span class="ph-init">' + esc(artistInitials(a.artist, a.display_title)) + "</span></div>");
+}
+
+function badges(a) {
+  const out = [];
+  if (a.on_card) out.push('<span class="badge badge-teal">На карте</span>');
+  if (a.dup_group && a.best_edition) out.push('<span class="badge badge-accent">Лучшая</span>');
+  if (a.dup_group && !a.best_edition && !a.lossless) out.push('<span class="badge badge-warn">MP3 дубль</span>');
+  else if (a.dup_group) out.push('<span class="badge badge-warn">Дубль</span>');
+  out.push('<span class="badge ' + (a.lossless ? "badge-flac" : "badge-mp3") + '">' + esc(qualityTag(a)) + "</span>");
+  return out.join("");
+}
+
+function cornerMarks(a) {
+  const out = [];
+  if (a.on_card) out.push('<span class="corner-mark on-card">На карте</span>');
+  if (a.dup_group && !a.best_edition && !a.lossless) out.push('<span class="corner-mark mp3-dup">MP3 дубль</span>');
+  else if (a.dup_group && !a.best_edition) out.push('<span class="corner-mark mp3-dup">Дубль</span>');
+  return out.join("");
+}
+
+function paintSelection() {
+  /* toggling a row must not rebuild the list: covers would reload and the
+     scroll position would jump, so only the marks are repainted */
+  for (const node of document.querySelectorAll(".row[data-path], .card[data-path]")) {
+    const on = state.selection.has(node.dataset.path);
+    node.classList.toggle("selected", on);
+    const box = node.querySelector('input[type="checkbox"]');
+    if (box) box.checked = on;
+  }
+  for (const cb of document.querySelectorAll("[data-group-check]")) {
+    const group = (lastGroups || []).find((g) => g.key === cb.dataset.groupCheck);
+    if (!group) continue;
+    const sel = groupSelection(group);
+    cb.checked = sel.all;
+    cb.indeterminate = !sel.all && sel.picked > 0;
+  }
+  updateBottomBar();
+  const note = document.getElementById("visibleSelectedNote");
+  if (note) {
+    const visible = document.querySelectorAll(".row[data-path], .card[data-path]");
+    const picked = [...visible].filter((n) => state.selection.has(n.dataset.path)).length;
+    note.textContent = picked ? "выбрано " + picked + " из " + visible.length : "";
+  }
+}
+
+function groupSelection(g) {
+  const rows = g.rows || [];
+  const picked = rows.filter((a) => state.selection.has(a.path)).length;
+  return { total: rows.length, picked, all: rows.length > 0 && picked === rows.length };
+}
+
+function groupCheckHtml(g) {
+  const sel = groupSelection(g);
+  return (
+    '<input type="checkbox" class="group-check" data-group-check="' + esc(g.key) + '"' +
+      (sel.all ? " checked" : "") +
+      ' aria-label="Выбрать всю группу ' + esc(g.label) + '"' +
+      (sel.picked && !sel.all ? ' data-indeterminate="1"' : "") + ">"
+  );
+}
+
+function groupHeaderHtml(g) {
+  const collapsed = isCollapsed(g.key);
+  const sel = groupSelection(g);
+  const note = sel.picked ? '<span class="group-selected">выбрано ' + sel.picked + "</span>" : "";
+  return (
+    '<div class="group-header" data-group="' + esc(g.key) + '">' +
+      groupCheckHtml(g) +
+      '<button class="group-toggle" aria-label="' + (collapsed ? "Развернуть группу" : "Свернуть группу") + '" aria-expanded="' + (collapsed ? "false" : "true") + '">' + (collapsed ? ICON.chevronRight : ICON.chevronDown) + "</button>" +
+      '<span class="group-name od-truncate">' + esc(g.label) + "</span>" +
+      note +
+      '<span class="group-count">' + albumsRu(g.count) + " &middot; " + fmtBytesRU(g.bytes) + "</span>" +
+    "</div>"
+  );
+}
+
+function cardGroupHeaderHtml(g) {
+  const collapsed = isCollapsed(g.key);
+  const sel = groupSelection(g);
+  const note = sel.picked ? '<span class="group-selected">выбрано ' + sel.picked + "</span>" : "";
+  return (
+    '<div class="card-group-header" data-group="' + esc(g.key) + '">' +
+      groupCheckHtml(g) +
+      '<button class="group-toggle" aria-label="' + (collapsed ? "Развернуть группу" : "Свернуть группу") + '" aria-expanded="' + (collapsed ? "false" : "true") + '">' + (collapsed ? ICON.chevronRight : ICON.chevronDown) + "</button>" +
+      '<span class="group-name od-truncate">' + esc(g.label) + "</span>" +
+      note +
+      '<span class="group-count">' + albumsRu(g.count) + " &middot; " + fmtBytesRU(g.bytes) + "</span>" +
+    "</div>"
+  );
+}
+
+function rowHtml(a, i) {
+  const sel = state.selection.has(a.path) ? " selected" : "";
+  const dim = a.on_card ? " dimmed" : "";
+  return (
+    '<div class="row' + sel + dim + '" tabindex="0" role="listitem" data-path="' + esc(a.path) + '" data-i="' + i + '">' +
+      '<input type="checkbox" aria-label="Выбрать ' + esc(a.artist + " - " + a.display_title) + '"' + (sel ? " checked" : "") + ">" +
+      coverTile(a) +
+      '<div class="artist-cell">' + esc(a.subtitle || a.artist) + "</div>" +
+      '<div class="title-cell" title="' + esc(a.raw) + '">' + esc(a.display_title) + "</div>" +
+      '<div class="meta-cell">' +
+        '<div class="year-cell">' + (a.year !== null ? a.year : "\u2014") + "</div>" +
+        '<div class="tags-cell">' + badges(a) + "</div>" +
+        '<div class="tracks-cell">' + a.tracks + "</div>" +
+        '<div class="size-cell">' + esc(fmtBytesRU(a.size_bytes)) + "</div>" +
+      "</div>" +
+    "</div>"
+  );
+}
+
+function cardHtml(a) {
+  const sel = state.selection.has(a.path) ? " selected" : "";
+  const dim = a.on_card ? " dimmed" : "";
+  return (
+    '<div class="card' + sel + dim + '" tabindex="0" role="listitem" data-path="' + esc(a.path) + '">' +
+      '<div class="card-cover-wrap">' +
+        cardCover(a) +
+        '<input type="checkbox" class="card-check" aria-label="Выбрать ' + esc(a.artist + " - " + a.display_title) + '"' + (sel ? " checked" : "") + ">" +
+        cornerMarks(a) +
+      "</div>" +
+      '<div class="card-body">' +
+        '<div class="card-artist od-truncate">' + esc(a.subtitle || a.artist) + "</div>" +
+        '<div class="card-title od-truncate" title="' + esc(a.raw) + '">' + esc(a.display_title) + "</div>" +
+        '<div class="card-meta od-truncate">' + esc(cardMeta(a)) + "</div>" +
+      "</div>" +
+    "</div>"
+  );
+}
+
+function viewNoCard() {
+  return (
+    '<div class="empty od-stack" role="status">' +
+      ICON.card +
+      '<h2>Вставьте microSD-карту Snowsky ECHO</h2>' +
+      '<p>Съёмный том не смонтирован. Экспорт невозможен, пока diskutil не покажет том ECHO. Вставьте карту и нажмите «Обновить».</p>' +
+      '<button class="btn btn-primary" type="button" id="noCardRefreshBtn">Проверить тома</button>' +
+    "</div>"
+  );
+}
+
+function sortHeader(key, label, cls) {
+  const active = state.sort === key;
+  const dir = state.sortDir === "asc" ? "ascending" : "descending";
+  const arrow = active ? '<span class="arrow">' + (state.sortDir === "asc" ? "\u25B2" : "\u25BC") + "</span>" : "";
+  const grip = COLUMN_VARS[key]
+    ? '<span class="col-grip" data-col="' + key + '" title="Потяните, чтобы изменить ширину. Двойной клик — сброс"></span>'
+    : "";
+  return (
+    '<button class="hdr-sort ' + cls + '" type="button" data-sort="' + key + '"' +
+      (active ? ' data-active="true"' : "") + ' aria-sort="' + (active ? dir : "none") + '">' +
+      label + arrow + grip +
+    "</button>"
+  );
+}
+
+function viewLibrary(rows) {
+  const total = rows.length;
+  const groups = groupRows(rows);
+  lastGroups = groups;
+  const filtersActive =
+    (state.format !== "all" ? 1 : 0) +
+    (state.yearFrom || state.yearTo ? 1 : 0) +
+    (state.category ? 1 : 0) +
+    (state.coverOnly ? 1 : 0) +
+    (state.dupOnly ? 1 : 0) +
+    (state.groupMode !== "none" ? 1 : 0);
+  const visibleSelected = rows.filter((a) => state.selection.has(a.path)).length;
+  const allVisible = rows.length > 0 && visibleSelected === rows.length;
+
+  const over = state.cardMounted && state.volumeFree > 0 && selectedBytes() > state.volumeFree;
+  let html =
+    '<div class="od-stack">' +
+      (over
+        ? '<div class="space-warn" role="status"><strong>Не хватит места на карте.</strong> ' +
+          "Нужно " + fmtBytesRU(selectedBytes()) + ", свободно " + fmtBytesRU(state.volumeFree) +
+          ". Уменьшите выборку или освободите место на карте.</div>"
+        : "") +
+      '<div class="list-tools">' +
+        '<div class="tools-main">' +
+          '<div class="search-wrap od-field">' +
+            '<label for="searchInput">Поиск</label>' +
+            '<input type="search" id="searchInput" placeholder="артист или альбом" autocomplete="off" value="' + esc(state.queryRaw || state.query) + '">' +
+          "</div>" +
+          '<button class="btn filters-toggle" id="filtersToggle" type="button" aria-expanded="' + (state.filtersOpen ? "true" : "false") + '">' +
+            ICON.filter + "Фильтры" + (filtersActive ? '<span class="count">' + filtersActive + "</span>" : "") +
+          "</button>" +
+        "</div>" +
+        '<div class="filters-panel' + (state.filtersOpen ? " open" : "") + '" id="filtersPanel">' +
+          '<div class="sheet-head"><span>Фильтры и вид</span><button class="btn btn-ghost-mini" id="filtersClose" type="button">Готово</button></div>' +
+          '<div class="sheet-section">' +
+            '<p class="sheet-section-title">Вид</p>' +
+            '<div class="view-switch" role="group" aria-label="Режим просмотра">' +
+              '<button type="button" data-view="list" aria-pressed="' + (state.viewMode === "list" ? "true" : "false") + '">Список</button>' +
+              '<button type="button" data-view="cards" aria-pressed="' + (state.viewMode === "cards" ? "true" : "false") + '">Карточки</button>' +
+              '<button type="button" data-view="card" aria-pressed="false" title="Что уже лежит на карте">Карта</button>' +
+            "</div>" +
+            '<select class="select-compact" id="groupSelect" aria-label="Группировка" style="max-width:170px">' +
+              '<option value="none"' + (state.groupMode === "none" ? " selected" : "") + '>Без группировки</option>' +
+              '<option value="artist"' + (state.groupMode === "artist" ? " selected" : "") + '>По исполнителю</option>' +
+              '<option value="year"' + (state.groupMode === "year" ? " selected" : "") + '>По году</option>' +
+              '<option value="genre"' + (state.groupMode === "genre" ? " selected" : "") + '>По жанру</option>' +
+            '<option value="franchise"' + (state.groupMode === "franchise" ? " selected" : "") + '>По франшизе</option>' +
+            "</select>" +
+          "</div>" +
+          '<div class="sheet-section">' +
+            '<p class="sheet-section-title">Формат</p>' +
+            '<div class="od-rail chip-rail" style="flex:1 1 auto; --od-rail-pad:0" role="group" aria-label="Формат">' +
+              '<button class="chip" data-chip="all" aria-pressed="' + (state.format === "all" ? "true" : "false") + '">Все</button>' +
+              '<button class="chip" data-chip="lossless" aria-pressed="' + (state.format === "lossless" ? "true" : "false") + '">Lossless</button>' +
+              '<button class="chip" data-chip="lossy" aria-pressed="' + (state.format === "lossy" ? "true" : "false") + '">Lossy</button>' +
+            "</div>" +
+          "</div>" +
+          '<div class="sheet-section">' +
+            '<p class="sheet-section-title">Год</p>' +
+            '<div class="year-range od-row">' +
+              '<label><span>с</span><input type="number" id="yearFromInput" min="1980" max="2030" placeholder="1980" value="' + esc(state.yearFrom) + '"></label>' +
+              '<label><span>по</span><input type="number" id="yearToInput" min="1980" max="2030" placeholder="2030" value="' + esc(state.yearTo) + '"></label>' +
+            "</div>" +
+          "</div>" +
+          '<div class="sheet-section">' +
+            '<p class="sheet-section-title">Прочее</p>' +
+            '<select class="select-compact" id="categorySelect" style="max-width:170px"><option value="">Любая категория</option>' +
+              CATEGORIES.map((c) => '<option value="' + esc(c) + '"' + (state.category === c ? " selected" : "") + ">" + esc(c) + "</option>").join("") +
+            "</select>" +
+            '<label class="checkbox-label"><input type="checkbox" id="coverOnlyCheck"' + (state.coverOnly ? " checked" : "") + '> с обложкой</label>' +
+            '<label class="checkbox-label"><input type="checkbox" id="dupOnlyCheck"' + (state.dupOnly ? " checked" : "") + '> только дубликаты</label>' +
+            '<select class="select-compact sort-only-narrow" id="sortSelect" aria-label="Сортировка" style="max-width:160px">' +
+              '<option value="artist"' + (state.sort === "artist" ? " selected" : "") + '>по артисту</option>' +
+              '<option value="title"' + (state.sort === "title" ? " selected" : "") + '>по альбому</option>' +
+              '<option value="year"' + (state.sort === "year" ? " selected" : "") + '>по году</option>' +
+              '<option value="size"' + (state.sort === "size" ? " selected" : "") + '>по размеру</option>' +
+              '<option value="tracks"' + (state.sort === "tracks" ? " selected" : "") + '>по числу треков</option>' +
+            "</select>" +
+            '<label class="checkbox-label" id="selectVisibleWrap"><input type="checkbox" id="selectVisibleCheck"' + (allVisible ? " checked" : "") + '> выбрать видимые' + (rows.length ? " (" + rows.length + ")" : "") + "</label>" +
+            (visibleSelected ? '<span class="progress-sub" id="visibleSelectedNote">выбрано ' + visibleSelected + " из " + rows.length + "</span>" : "") +
+          "</div>" +
+          '<div class="sheet-actions">' +
+            '<button class="btn btn-ghost-mini" id="filtersResetBtn" type="button">Сбросить</button>' +
+            '<button class="btn btn-primary" id="filtersApplyBtn" type="button">Применить</button>' +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+      (state.filtersOpen ? '<div class="sheet-backdrop open" id="sheetBackdrop"></div>' : "");
+
+  if (state.viewMode === "cards") {
+    html += '<div class="cards-grid od-grid" role="list" aria-label="Альбомы" style="--od-gap:10px">';
+    for (const g of groups) {
+      if (g.label !== null) html += cardGroupHeaderHtml(g);
+      if (!isCollapsed(g.key)) {
+        html += g.rows.map(cardHtml).join("");
+      }
+    }
+    html += "</div>";
+  } else {
+    html += '<div class="list od-stack" role="list" aria-label="Альбомы">' +
+      '<div class="list-header">' +
+        '<span class="hdr-check"></span>' +
+        '<span class="hdr-cover"></span>' +
+        sortHeader("artist", state.groupMode === "franchise" ? "Коллекция" : "Артист", "hdr-artist") +
+        sortHeader("title", "Альбом", "hdr-title") +
+        '<span class="hdr-meta">' +
+          sortHeader("year", "Год", "hdr-year") +
+          '<span class="hdr-format">Формат<span class="col-grip" data-col="format"' +
+            ' title="Потяните, чтобы изменить ширину. Двойной клик — сброс"></span></span>' +
+          sortHeader("tracks", "Тр.", "hdr-tracks") +
+          sortHeader("size", "Размер", "hdr-size") +
+        "</span>" +
+      "</div>";
+    for (const g of groups) {
+      if (g.label !== null) html += groupHeaderHtml(g);
+      if (!isCollapsed(g.key)) {
+        html += g.rows.map(rowHtml).join("");
+      }
+    }
+    html += "</div>";
+  }
+
+  if (total >= 600) {
+    html += '<p class="od-field" style="font-size:12px;color:var(--text-3)">Показаны первые 600 из ' + total + ' видимых. Сузьте фильтры, чтобы увидеть остальное.</p>';
+  }
+  if (total === 0) {
+    html += '<div class="empty od-stack" role="status"><h2>Ничего не найдено</h2><p>Сбросьте фильтры или измените запрос.</p></div>';
+  }
+  html += "</div>";
+  return html;
+}
+
+const STAGE_LABEL = { checking: "Проверка карты", copying: "Копирование", chmod: "Права", fat: "FAT-порядок", covers: "Обложки", cleanup: "Очистка" };
+
+function clockOf(epochSeconds) {
+  return new Date(epochSeconds * 1000).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+}
+
+/* Countdown for the whole job: copy plus the fix-ups that follow it. */
+function etaLine(job) {
+  if (!job) return "";
+  const stage = job.stage || "copying";
+  const totalBytes = job.total_bytes || 0;
+  const doneBytes = job.done_bytes || 0;
+  if (totalBytes > 0 && doneBytes >= totalBytes && (stage === "chmod" || stage === "fat" || stage === "covers" || stage === "cleanup")) {
+    const at = job.eta_at ? " · готово к " + clockOf(job.eta_at) : "";
+    return STAGE_LABEL[stage] + at;
+  }
+  if (!job.eta_at) return "считаю…";
+  const left = Math.max(0, Math.round(job.eta_at - Date.now() / 1000));
+  const clock = clockOf(job.eta_at);
+  if (left <= 0) return "завершаю · около " + clock;
+  const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), sec = left % 60;
+  const parts = h ? h + " ч " + m + " мин" : m ? m + " мин " + sec + " с" : sec + " с";
+  return "осталось ~" + parts + " · готово к " + clock;
+}
+
+let etaTimer = null;
+function startEtaTicker() {
+  if (etaTimer) return;
+  etaTimer = setInterval(() => {
+    const el = document.getElementById("etaText");
+    if (!el) { stopEtaTicker(); return; }
+    el.textContent = etaLine(state.exportJob);
+  }, 1000);
+}
+function stopEtaTicker() {
+  if (etaTimer) { clearInterval(etaTimer); etaTimer = null; }
+}
+
+function stageChips(labels, activeIdx) {
+  return (
+    '<div class="stage-list" role="list">' +
+    labels.map((l, i) => {
+      const cls = i < activeIdx ? "stage-chip done" : i === activeIdx ? "stage-chip active" : "stage-chip";
+      return (i > 0 ? '<span class="stage-conn' + (i <= activeIdx ? " done" : "") + '" aria-hidden="true"></span>' : "") +
+        '<span class="' + cls + '" role="listitem"><span class="dot"></span>' + l + "</span>";
+    }).join("") +
+    "</div>"
+  );
+}
+
+function viewPreparing() {
+  const pct = 62;
+  return (
+    '<div class="od-stack">' +
+      '<h2 style="font-size:20px;font-weight:600;margin:0">Готовлю библиотеку</h2>' +
+      '<p class="progress-sub" style="margin:0">Читаю манифест с NAS, сверяю с картой и строю индексы для поиска. Займёт пару секунд.</p>' +
+      stageChips(["Чтение манифеста", "Сверка с картой", "Индексы"], 1) +
+      '<div class="progress-head">' +
+        '<div class="progress-big">' + pct + "%</div>" +
+        '<div class="eta">осталось ~2 с</div>' +
+      "</div>" +
+      '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="current-item">' +
+        '<div class="ci-title">12 616 файлов, 1 239 альбомов</div>' +
+        '<div class="ci-sub">манифест от 30.11.2026, 18:02 &middot; 271 ГБ &middot; читаю блок 39 из 63</div>' +
+      "</div>" +
+      '<div class="od-row">' +
+        '<button class="btn" type="button" id="backToLibraryBtn">Остановить</button>' +
+      "</div>" +
+    "</div>"
+  );
+}
+
+function viewScanning() {
+  const pct = 42;
+  return (
+    '<div class="od-stack">' +
+      '<h2 style="font-size:20px;font-weight:600;margin:0">Сканирую карту ECHO</h2>' +
+      '<p class="progress-sub" style="margin:0">Читаю каталоги на карте и сопоставляю их с библиотекой, чтобы не копировать лишний раз.</p>' +
+      stageChips(["Каталоги карты", "Сопоставление", "Проверка имён"], 1) +
+      '<div class="progress-head">' +
+        '<div class="progress-big">1 780 <span style="font-size:14px;color:var(--text-2)">из 4 260 файлов</span></div>' +
+        '<div class="eta">осталось ~3 с</div>' +
+      "</div>" +
+      '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="current-item">' +
+        '<div class="ci-title">Gidge / New Light (2020)</div>' +
+        '<div class="ci-sub">51 альбом сопоставлен &middot; 3 нет в библиотеке &middot; 86 ГБ занято</div>' +
+      "</div>" +
+      '<div class="od-row">' +
+        '<button class="btn" type="button" id="backToLibraryBtn">Остановить</button>' +
+      "</div>" +
+    "</div>"
+  );
+}
+
+function viewExporting() {
+  const job = state.exportJob;
+  const totalBytes = job.albums.reduce((a, x) => a + x.size_bytes, 0);
+  const doneBytes = job.albums.reduce(
+    (a, x) => a + (x.state === "done" ? x.size_bytes : Math.min(x.bytes_copied || 0, x.size_bytes)), 0);
+  const pct = totalBytes ? Math.min(100, Math.round((doneBytes / totalBytes) * 100)) : 0;
+  const speed = job.speed_bps || 0;
+  const etaSec = speed > 0 ? Math.max(0, Math.round((totalBytes - doneBytes) / speed)) : null;
+  const eta = doneBytes >= totalBytes && totalBytes > 0 ? "обрабатываю карту…"
+    : etaSec === null ? "считаю…"
+    : etaSec >= 60 ? Math.floor(etaSec / 60) + " мин " + (etaSec % 60) + " с" : etaSec + " с";
+  const active = job.albums.find((x) => x.state === "copying" || x.state === "sorting") ||
+                 job.albums.find((x) => x.state === "pending");
+  const activeIdx = active ? job.albums.indexOf(active) : job.albums.length;
+  const STAGE_INDEX = { checking: 0, copying: 1, chmod: 2, fat: 3, covers: 4, cleanup: 5, done: 6 };
+  const stageIdx = STAGE_INDEX[job.stage] !== undefined ? Math.min(5, STAGE_INDEX[job.stage])
+    : (active && active.state === "sorting" ? 3 : 1);
+
+  let current = "";
+  if (active) {
+    const part = active.size_bytes ? Math.min(1, (active.bytes_copied || 0) / active.size_bytes) : 0;
+    const track = Math.max(1, Math.min(active.tracks, Math.ceil(part * active.tracks)));
+    current =
+      '<div class="current-item">' +
+        '<div class="ci-title">' + esc(active.artist + " \u2014 " + active.display_title) + "</div>" +
+        '<div class="ci-sub">' +
+          (active.state === "sorting"
+            ? "FAT-порядок и очистка от macOS-мусора"
+            : "трек " + track + " из " + active.tracks + " &middot; " + fmtBytesRU(active.bytes_copied || 0) + " из " + fmtBytesRU(active.size_bytes)) +
+        "</div>" +
+        (active.file ? '<div class="ci-file od-truncate" title="' + esc(active.file) + '">' + esc(active.file) + "</div>" : "") +
+        '<div class="ci-track"><div class="progress-fill" style="width:' + Math.round(part * 100) + '%"></div></div>' +
+      "</div>";
+  }
+
+  const labels = { pending: "ожидает", copying: "копируется", sorting: "FAT-порядок", done: "готово", skipped: "пропущен", error: "ошибка" };
+  let rowsHtml = "";
+  for (const x of job.albums) {
+    const stepCls = "album-step od-row" + (x.state === "done" ? " done" : "") + (x === active ? " active" : "");
+    rowsHtml +=
+      '<div class="' + stepCls + '">' +
+        '<span class="state-mark ' + x.state + '"></span>' +
+        '<span class="od-truncate">' + esc(x.artist + " - " + x.display_title) + "</span>" +
+        '<span class="od-nowrap" style="font:12px var(--mono);color:var(--text-2)">' + esc(fmtBytesRU(x.state === "done" ? x.size_bytes : x.bytes_copied || 0)) + "</span>" +
+        '<span class="od-nowrap" style="font:12px var(--mono);color:var(--text-2);text-align:right">' + labels[x.state] + "</span>" +
+      "</div>";
+  }
+
+  let logHtml = "";
+  if (state.terminalOpen && job.log) {
+    for (const l of job.log) logHtml += esc(l.t) + "\n";
+  }
+
+  const statusText = job.copied + " из " + job.total + " альбомов · " + fmtBytesRU(doneBytes) + " из " + fmtBytesRU(totalBytes);
+
+  return (
+    '<div class="export-action-row">' +
+      '<span class="export-status-line">' + statusText + '</span>' +
+      '<span class="export-actions">' +
+        (DEV ? '<button class="btn btn-ghost-mini" type="button" id="simulateErrorBtn">' +
+          ICON.terminal + '<span class="simulate-wide">Сымитировать ошибку</span>' +
+          '<span class="simulate-narrow">Ошибка</span>' +
+        '</button>' : "") +
+        '<button class="btn btn-danger" type="button" id="cancelExportBtn">' +
+          '<span class="cancel-wide">Отменить экспорт</span>' +
+          '<span class="cancel-narrow">Отменить</span>' +
+        '</button>' +
+      '</span>' +
+    '</div>' +
+    '<div class="od-stack export-view-body">' +
+      '<h2 style="font-size:20px;font-weight:600;margin:0">Экспорт на карту ECHO</h2>' +
+      stageChips(["Проверка карты", "Копирование", "Права", "FAT-порядок", "Обложки", "Очистка"], stageIdx) +
+      '<div class="progress-head">' +
+        '<div class="progress-big">' + job.copied + ' <span style="font-size:14px;color:var(--text-2)">из ' + job.total + " альбомов</span></div>" +
+        '<div class="eta">' + fmtBytesRU(doneBytes) + " из " + fmtBytesRU(totalBytes) +
+          (speed > 0 ? " &middot; " + fmtBytesRU(speed) + "/с" : "") +
+          " &middot; <span id=\"etaText\">" + etaLine(job) + "</span></div>" +
+      "</div>" +
+      '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      current +
+      '<div class="od-stack queue">' + rowsHtml + "</div>" +
+      (state.terminalOpen ? '<div class="terminal" id="logBox">' + logHtml + "</div>" : "") +
+    "</div>"
+  );
+}
+
+function viewDone() {
+  const job = state.exportJob;
+  const copied = job.copied || 0;
+  const total = job.total || 0;
+  const errors = job.errors || 0;
+  const bytes = job.done_bytes || job.albums.reduce((a, x) => a + (x.size_bytes || 0), 0);
+  const errColor = errors ? "var(--danger)" : "var(--text)";
+  const seconds = job.started && job.finished ? Math.max(1, Math.round(job.finished - job.started)) : null;
+  const duration = seconds === null ? "—"
+    : seconds >= 60 ? Math.floor(seconds / 60) + " мин " + (seconds % 60) + " с" : seconds + " с";
+  const onCard = job.albums.filter((x) => x.on_card).length;
+  return (
+    '<div class="od-stack">' +
+      '<h2 style="font-size:20px;font-weight:600;margin:0">Экспорт завершён</h2>' +
+      '<div class="summary-grid od-grid" style="--od-cols:auto">' +
+        '<div class="summary-stat"><div class="num" style="color:var(--success)">' + copied + "</div><div class=\"cap\">скопировано из " + total + "</div></div>" +
+        '<div class="summary-stat"><div class="num" style="color:' + errColor + '">' + errors + '</div><div class="cap">' + pluralRu(errors, "ошибка", "ошибки", "ошибок") + "</div></div>" +
+        '<div class="summary-stat"><div class="num">' + fmtBytesRU(bytes) + "</div><div class=\"cap\">объём</div></div>" +
+        '<div class="summary-stat"><div class="num">' + duration + "</div><div class=\"cap\">заняло</div></div>" +
+      "</div>" +
+      '<p style="font-size:13px;color:var(--text-2)">FAT-порядок исправлен, macOS-мусор удалён.' +
+        (onCard ? " " + onCard + " альбомов уже были на карте и перезаписаны." : "") +
+        " Ничего не удалено.</p>" +
+      '<div class="od-row">' +
+        '<button class="btn" type="button" id="newExportBtn">Новый экспорт</button>' +
+        '<button class="btn btn-primary" type="button" id="ejectAfterDoneBtn">Извлечь карту</button>' +
+      "</div>" +
+    "</div>"
+  );
+}
+
+function viewError() {
+  const job = state.exportJob || { copied: 0, total: 0, albums: [], errorCode: "unknown" };
+  const code = ERROR_CODES.indexOf(job.errorCode) !== -1 ? job.errorCode : "unknown";
+  const e = ERROR_MAP[code];
+
+  const actionButtons = e.actions.map(function (a) {
+    if (a === "retry") return '<button class="btn btn-primary" type="button" id="retryExportBtn">Повторить</button>';
+    if (a === "skip") return '<button class="btn" type="button" id="skipAlbumBtn">Пропустить и продолжить</button>';
+    return '<button class="btn" type="button" id="backToLibraryBtn">Вернуться к списку</button>';
+  }).join("");
+
+  return (
+    '<div class="od-stack">' +
+      '<div class="error-box' + (e.tone === "warning" ? " warn" : "") + '">' +
+        '<h3>' + esc(e.title) + '</h3>' +
+        '<p class="error-cause">' + esc(e.cause(job)) + '</p>' +
+        '<p class="error-label">Что с картой</p>' +
+        '<p class="error-card">' + esc(e.card(job)) + '</p>' +
+        '<p class="error-label">Что делать</p>' +
+        '<p class="error-remedy">' + esc(typeof e.remedy === "function" ? e.remedy(job) : e.remedy) + '</p>' +
+      '</div>' +
+      '<div class="od-row error-actions">' + actionButtons + '</div>' +
+      (DEV ? '<div class="od-row error-review" data-review-only>' +
+        '<span class="switcher-hint">обзор прототипа</span>' +
+        '<button class="btn btn-ghost-mini" type="button" id="cycleErrorBtn">Показать другую ошибку</button>' +
+      '</div>' : "") +
+    '</div>'
+  );
+}
+
+let lastRenderedView = null;
+let lastGroups = [];
+
+function render() {
+  const viewEl = $("#view");
+  const active = document.activeElement;
+  const focusInfo = active && active.id && (active.tagName === "INPUT" || active.tagName === "SELECT")
+    ? { id: active.id, start: active.selectionStart, end: active.selectionEnd }
+    : null;
+  const rows = filtered();
+  const scroller = document.querySelector("main.od-scroll");
+  const logEl = document.querySelector("#logBox");
+  if (logEl) {
+    state.logScroll = logEl.scrollTop;
+    state.logAtBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 12;
+  }
+  const keepScroll = scroller && lastRenderedView === state.view ? scroller.scrollTop : 0;
+
+  /* drop only paths that left the library; a filter must not eat the selection */
+  const knownPaths = new Set(ALBUMS.map((a) => a.path));
+  for (const p of Array.from(state.selection)) if (!knownPaths.has(p)) state.selection.delete(p);
+
+  switch (state.view) {
+    case "no-card": viewEl.innerHTML = viewNoCard(); break;
+    case "preparing": viewEl.innerHTML = viewPreparing(); break;
+    case "scanning": viewEl.innerHTML = viewScanning(); break;
+    case "exporting": viewEl.innerHTML = viewExporting(); break;
+    case "done": viewEl.innerHTML = viewDone(); break;
+    case "error": viewEl.innerHTML = viewError(); break;
+    default: viewEl.innerHTML = viewLibrary(rows);
+  }
+  updateBottomBar();
+  bindView(viewEl);
+  if (state.view === "exporting") startEtaTicker(); else stopEtaTicker();
+  if (scroller) scroller.scrollTop = keepScroll;
+  const logNew = document.querySelector("#logBox");
+  if (logNew) {
+    logNew.scrollTop = state.logAtBottom === false ? (state.logScroll || 0) : logNew.scrollHeight;
+    logNew.addEventListener("scroll", () => {
+      state.logScroll = logNew.scrollTop;
+      state.logAtBottom = logNew.scrollHeight - logNew.scrollTop - logNew.clientHeight < 12;
+    });
+  }
+  lastRenderedView = state.view;
+  const sv = document.getElementById("selectVisibleCheck");
+  if (sv) {
+    const rows = filtered();
+    const picked = rows.filter((a) => state.selection.has(a.path)).length;
+    sv.indeterminate = picked > 0 && picked < rows.length;
+  }
+  if (!render._sorted) { syncSortToGroup(); render._sorted = true; }
+  storeSet(STORE.viewMode, state.viewMode);
+  storeSet(STORE.groupMode, state.groupMode);
+
+  if (focusInfo) {
+    const el = document.getElementById(focusInfo.id);
+    if (el && (el.tagName === "INPUT" || el.tagName === "SELECT")) {
+      el.focus({ preventScroll: true });
+      /* a fresh input selects its whole value on focus; put the caret back */
+      if (el.setSelectionRange && focusInfo.start !== null && focusInfo.start !== undefined) {
+        try { el.setSelectionRange(focusInfo.start, focusInfo.end); } catch (e) {}
+      }
+    }
+  }
+}
+
+function bindView(root) {
+  root.querySelectorAll(".row, .card").forEach((el) => {
+    const path = el.dataset.path;
+    const cb = el.querySelector('input[type="checkbox"]');
+    const toggle = () => {
+      if (state.selection.has(path)) state.selection.delete(path);
+      else state.selection.add(path);
+      paintSelection();
+    };
+    el.addEventListener("click", () => toggle());
+    el.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); }
+    });
+  });
+
+  root.querySelectorAll("[data-group]").forEach((h) => {
+    if (h._bound) return;
+    h._bound = true;
+    h.addEventListener("click", (ev) => {
+      if (ev.target.closest(".group-check")) return;   /* selection, not collapse */
+      toggleCollapse(h.dataset.group);
+    });
+  });
+
+  /* tri-state checkbox in a group header: select or clear the whole group */
+  root.querySelectorAll("[data-group-check]").forEach((cb) => {
+    const key = cb.dataset.groupCheck;
+    if (cb.dataset.indeterminate === "1") cb.indeterminate = true;
+    if (cb._bound) return;
+    cb._bound = true;
+    cb.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const group = (lastGroups || []).find((g) => g.key === key);
+      if (!group) return;
+      const sel = groupSelection(group);
+      if (sel.all) group.rows.forEach((a) => state.selection.delete(a.path));
+      else group.rows.forEach((a) => state.selection.add(a.path));
+      render();
+    });
+  });
+
+  const searchIn = root.querySelector("#searchInput");
+  if (searchIn && !searchIn._bound) {
+    searchIn._bound = true;
+    let timer = null;
+    searchIn.addEventListener("input", (e) => {
+      state.queryRaw = e.target.value;
+      state.query = e.target.value.trim();
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => { timer = null; render(); }, 70);
+    });
+  }
+  root.querySelectorAll("[data-chip]").forEach((b) => {
+    if (!b._bound) { b._bound = true; b.addEventListener("click", () => { state.format = b.dataset.chip; render(); }); }
+  });
+  root.querySelectorAll("[data-view]").forEach((b) => {
+    /* «Карта» opens the card overlay, it is not a view mode */
+    if (b.dataset.view === "card") return;
+    if (!b._bound) { b._bound = true; b.addEventListener("click", () => { state.viewMode = b.dataset.view; render(); }); }
+  });
+  const grp = root.querySelector("#groupSelect");
+  if (grp && !grp._bound) {
+    grp._bound = true;
+    grp.addEventListener("change", (e) => {
+      state.groupMode = e.target.value;
+      syncSortToGroup();
+      render();
+    });
+  }
+  const yf = root.querySelector("#yearFromInput");
+  if (yf && !yf._bound) { yf._bound = true; yf.addEventListener("change", (e) => { state.yearFrom = e.target.value.trim(); render(); }); }
+  const yt = root.querySelector("#yearToInput");
+  if (yt && !yt._bound) { yt._bound = true; yt.addEventListener("change", (e) => { state.yearTo = e.target.value.trim(); render(); }); }
+  const cat = root.querySelector("#categorySelect");
+  if (cat && !cat._bound) { cat._bound = true; cat.addEventListener("change", (e) => { state.category = e.target.value; render(); }); }
+  const cov = root.querySelector("#coverOnlyCheck");
+  if (cov && !cov._bound) { cov._bound = true; cov.addEventListener("change", (e) => { state.coverOnly = e.target.checked; render(); }); }
+  const dup = root.querySelector("#dupOnlyCheck");
+  if (dup && !dup._bound) { dup._bound = true; dup.addEventListener("change", (e) => { state.dupOnly = e.target.checked; render(); }); }
+  const sortSel = root.querySelector("#sortSelect");
+  if (sortSel && !sortSel._bound) { sortSel._bound = true; sortSel.addEventListener("change", (e) => { state.sort = e.target.value; render(); }); }
+  const vis = root.querySelector("#selectVisibleCheck");
+  if (vis && !vis._bound) { vis._bound = true; vis.addEventListener("change", (e) => { selectVisible(e.target.checked); }); }
+
+  const exportBtn = $("#exportBtn");
+  if (exportBtn && !exportBtn._bound) { exportBtn._bound = true; exportBtn.addEventListener("click", startExport); }
+  const cancelBtn = root.querySelector("#cancelExportBtn");
+  if (cancelBtn && !cancelBtn._bound) { cancelBtn._bound = true; cancelBtn.addEventListener("click", cancelExport); }
+  const errBtn = root.querySelector("#simulateErrorBtn");
+  if (errBtn && !errBtn._bound) { errBtn._bound = true; errBtn.addEventListener("click", () => { const job = state.exportJob; if (job) { job.errorCode = job.errorCode || "card-removed"; pauseJob(); } state.view = "error"; render(); }); }
+  const retryBtn = root.querySelector("#retryExportBtn");
+  if (retryBtn && !retryBtn._bound) { retryBtn._bound = true; retryBtn.addEventListener("click", startExport); }
+  const skipBtn = root.querySelector("#skipAlbumBtn");
+  if (skipBtn && !skipBtn._bound) { skipBtn._bound = true; skipBtn.addEventListener("click", skipFailedAlbum); }
+  const cycleBtn = root.querySelector("#cycleErrorBtn");
+  if (cycleBtn && !cycleBtn._bound) { cycleBtn._bound = true; cycleBtn.addEventListener("click", () => { const job = state.exportJob; if (!job) return; const idx = ERROR_CODES.indexOf(job.errorCode || "unknown"); job.errorCode = ERROR_CODES[(idx + 1) % ERROR_CODES.length]; render(); }); }
+  const backBtn = root.querySelector("#backToLibraryBtn");
+  if (backBtn && !backBtn._bound) { backBtn._bound = true; backBtn.addEventListener("click", () => { state.view = "library"; state.exportJob = null; render(); }); }
+  const newBtn = root.querySelector("#newExportBtn");
+  if (newBtn && !newBtn._bound) { newBtn._bound = true; newBtn.addEventListener("click", () => { state.view = "library"; state.exportJob = null; state.selection.clear(); render(); }); }
+  const ejectDone = root.querySelector("#ejectAfterDoneBtn");
+  if (ejectDone && !ejectDone._bound) { ejectDone._bound = true; ejectDone.addEventListener("click", ejectCard); }
+  const noCardBtn = root.querySelector("#noCardRefreshBtn");
+  if (noCardBtn && !noCardBtn._bound) { noCardBtn._bound = true; noCardBtn.addEventListener("click", refreshVolumes); }
+
+  const ft = root.querySelector("#filtersToggle");
+  if (ft && !ft._bound) { ft._bound = true; ft.addEventListener("click", () => { state.filtersOpen = !state.filtersOpen; render(); }); }
+  const fc = root.querySelector("#filtersClose");
+  if (fc && !fc._bound) { fc._bound = true; fc.addEventListener("click", () => { state.filtersOpen = false; render(); }); }
+  const fr = root.querySelector("#filtersResetBtn");
+  if (fr && !fr._bound) { fr._bound = true; fr.addEventListener("click", resetFilters); }
+  const fa = root.querySelector("#filtersApplyBtn");
+  if (fa && !fa._bound) { fa._bound = true; fa.addEventListener("click", applyFilters); }
+  const bd = root.querySelector("#sheetBackdrop");
+  if (bd && !bd._bound) { bd._bound = true; bd.addEventListener("click", () => { state.filtersOpen = false; render(); }); }
+
+  root.querySelectorAll(".hdr-sort").forEach((b) => {
+    if (!b._bound) {
+      b._bound = true;
+      b.addEventListener("click", (event) => {
+        if (event.target.closest(".col-grip")) return;
+        const key = b.dataset.sort;
+        if (state.sort === key) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+        else { state.sort = key; state.sortDir = (key === "size" || key === "year" || key === "tracks") ? "desc" : "asc"; }
+        render();
+      });
+    }
+  });
+
+  const lt = $("#logToggle");
+  if (lt && !lt._bound) { lt._bound = true; lt.addEventListener("click", () => { state.terminalOpen = !state.terminalOpen; render(); }); }
+}
+
+function columnWidth(name) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(COLUMN_VARS[name]);
+  return parseFloat(value) || 0;
+}
+
+function applyColumnWidths() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(COLUMN_STORE) || "{}"); } catch (error) { saved = {}; }
+  for (const name of Object.keys(COLUMN_VARS)) {
+    const width = Number(saved[name]);
+    if (width >= COLUMN_MIN[name]) document.documentElement.style.setProperty(COLUMN_VARS[name], width + "px");
+  }
+}
+
+function saveColumnWidths() {
+  const saved = {};
+  for (const name of Object.keys(COLUMN_VARS)) saved[name] = Math.round(columnWidth(name));
+  localStorage.setItem(COLUMN_STORE, JSON.stringify(saved));
+}
+
+document.addEventListener("pointerdown", (event) => {
+  const grip = event.target.closest(".col-grip");
+  if (!grip || !COLUMN_VARS[grip.dataset.col]) return;
+  event.preventDefault();
+  const name = grip.dataset.col;
+  const startX = event.clientX;
+  const startWidth = columnWidth(name);
+  grip.classList.add("dragging");
+  const move = (moveEvent) => {
+    const width = Math.max(COLUMN_MIN[name], Math.round(startWidth + moveEvent.clientX - startX));
+    document.documentElement.style.setProperty(COLUMN_VARS[name], width + "px");
+  };
+  const stop = () => {
+    grip.classList.remove("dragging");
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerup", stop);
+    document.removeEventListener("pointercancel", stop);
+    saveColumnWidths();
+  };
+  document.addEventListener("pointermove", move);
+  document.addEventListener("pointerup", stop);
+  document.addEventListener("pointercancel", stop);
+});
+
+document.addEventListener("dblclick", (event) => {
+  const grip = event.target.closest(".col-grip");
+  if (!grip || !COLUMN_VARS[grip.dataset.col]) return;
+  document.documentElement.style.removeProperty(COLUMN_VARS[grip.dataset.col]);
+  saveColumnWidths();
+});
+
+applyColumnWidths();
+
+function selectVisible(checked) {
+  const rows = filtered();
+  if (checked) { for (const a of rows) state.selection.add(a.path); }
+  else { for (const a of rows) state.selection.delete(a.path); }
+  render();
+}
+
+function resetFilters() {
+  state.query = "";
+  state.format = "all";
+  state.yearFrom = "";
+  state.yearTo = "";
+  state.category = "";
+  state.coverOnly = false;
+  state.dupOnly = false;
+  render();
+}
+
+function applyFilters() {
+  state.filtersOpen = false;
+  render();
+}
+
+function startExport() {
+  const paths = Array.from(state.selection);
+  if (!paths.length) return;
+  if (state.demo) { beginJob(paths); return; }
+  const onCard = ALBUMS.filter((a) => state.selection.has(a.path) && a.on_card);
+  if (onCard.length) {
+    confirmDialog(
+      "Перезапись на карте",
+      onCard.length + " выбранных альбомов уже на карте и будут перезаписаны (альбомы на карте не удаляются). Продолжить?",
+      "Перезаписать",
+      () => beginJob(paths)
+    );
+    return;
+  }
+  beginJob(paths);
+}
+
+function beginJob(paths) {
+  if (state.exportJob && state.exportJob._timer) {
+    clearInterval(state.exportJob._timer);
+    state.exportJob._timer = null;
+  }
+  state.exportJob = {
+    id: "job-" + Date.now(),
+    state: "running",
+    total: paths.length,
+    copied: 0,
+    errors: 0,
+    started: Math.floor(Date.now() / 1000),
+    log: [{ k: "copy", t: "job " + paths.length + " albums, volume /Volumes/ECHO" }],
+    albums: paths.map((p) => { const a = ALBUMS.find((x) => x.path === p); return { path: p, artist: a.artist, display_title: a.display_title, tracks: a.tracks, state: "pending", bytes_copied: 0, size_bytes: a.size_bytes }; })
+  };
+  state.view = "exporting";
+  render();
+  startJobTimer(state.exportJob);
+}
+
+function startJobTimer(job) {
+  if (!job || job._timer) return;
+  job.paused = false;
+  job._timer = setInterval(() => {
+    if (job.paused) return;
+    const step = job.albums.find((x) => x.state !== "done" && x.state !== "error" && x.state !== "skipped");
+    if (!step) { finishJob(job); return; }
+    if (step.state === "pending") { step.state = "copying"; step.bytes_copied = 0; job.log.push({ k: "copy", t: "copy  " + step.artist + " - " + step.display_title }); }
+    else if (step.state === "copying") {
+      step.bytes_copied += Math.ceil(step.size_bytes / 3);
+      if (step.bytes_copied >= step.size_bytes) { step.state = "sorting"; job.log.push({ k: "sort", t: "fat-sorter " + step.display_title }); }
+    } else if (step.state === "sorting") {
+      step.state = "done";
+      job.copied += 1;
+      job.log.push({ k: "clean", t: "volume-clean ok, " + step.display_title });
+    }
+    render();
+  }, 380);
+}
+
+function pauseJob() {
+  const job = state.exportJob;
+  if (!job) return;
+  job.paused = true;
+  if (job._timer) { clearInterval(job._timer); job._timer = null; }
+}
+
+function resumeJob() {
+  const job = state.exportJob;
+  if (!job || job.state === "done") return;
+  startJobTimer(job);
+}
+
+function skipFailedAlbum() {
+  const job = state.exportJob;
+  if (!job) return;
+  const failed = job.albums[job.copied];
+  if (failed) { failed.state = "skipped"; job.log.push({ k: "skip", t: "пропуск " + failed.display_title }); }
+  state.view = "exporting";
+  resumeJob();
+  render();
+}
+
+function finishJob(target) {
+  const job = target || state.exportJob;
+  if (!job) return;
+  if (job._timer) { clearInterval(job._timer); job._timer = null; }
+  job.state = "done";
+  job.finished = Math.floor(Date.now() / 1000);
+  if (job !== state.exportJob) return;
+  state.view = "done";
+  render();
+}
+
+function cancelExport() {
+  const job = state.exportJob;
+  if (!job) return;
+  pauseJob();
+  const done = job.copied;
+  const total = job.total;
+  const rest = Math.max(0, total - done);
+  confirmDialog(
+    "Отменить экспорт?",
+    "Скопировано " + done + " из " + total + " альбомов. " +
+      (done
+        ? "Эти альбомы останутся на карте целиком: копирование, FAT-порядок и очистка для них уже завершены, плеер их увидит. "
+        : "На карту пока ничего не записано. ") +
+      (rest ? "Остальные " + rest + " скопированы не будут. " : "") +
+      "Недописанных файлов на карте не останется — частичный альбом удаляется. Журнал этой сессии пропадёт.",
+    "Отменить экспорт",
+    () => { state.exportJob = null; state.view = "library"; render(); },
+    () => { resumeJob(); },
+    "Продолжить экспорт",
+    true
+  );
+}
+
+function refreshVolumes() {
+  $("#volumeSelect").value = "/Volumes/ECHO";
+  state.cardMounted = true;
+  if (state.view === "no-card") state.view = "library";
+  render();
+}
+
+function ejectCard() {
+  const job = state.exportJob;
+  const finishEject = () => {
+    if (state.exportJob) { pauseJob(); state.exportJob = null; }
+    state.cardMounted = false;
+    state.view = "no-card";
+    state.selection.clear();
+    render();
+  };
+
+  if (state.view === "exporting" && job) {
+    pauseJob();
+    confirmDialog(
+      "Остановить экспорт и извлечь карту?",
+      "Копирование идёт: " + job.copied + " из " + job.total + " альбомов готовы. " +
+        "Если извлечь карту сейчас, копирование прервётся: уже записанные альбомы останутся целыми и с правильным FAT-порядком, " +
+        "недописанный будет удалён, остальные не попадут на карту. " +
+        "Обычно правильнее дождаться конца и извлечь после.",
+      "Всё равно извлечь",
+      finishEject,
+      () => { resumeJob(); },
+      "Продолжить экспорт",
+      true
+    );
+    return;
+  }
+
+  if (state.view === "done" && job) {
+    confirmDialog(
+      "Извлечь карту ECHO?",
+      "Экспорт завершён: " + job.copied + " альбомов записаны, FAT-порядок исправлен, macOS-мусор удалён. " +
+        "Карту можно забирать: панель перестанет видеть том до следующей вставки.",
+      "Извлечь",
+      finishEject
+    );
+    return;
+  }
+
+  if (!state.cardMounted) return;
+  confirmDialog(
+    "Извлечь карту ECHO?",
+    "На карте сейчас " + (state.selection.size ? "есть неэкспортированный выбор" : "нет незавершённых операций") +
+      ". Извлечение только отмонтирует том: файлы на карте не меняются. Панель перестанет видеть карту до следующей вставки.",
+    "Извлечь",
+    finishEject
+  );
+}
+
+function seedSelectionForDemo() {
+  state.selection.clear();
+  ["Louie Zong/RAT TAXI", "Gidge/Gidge - New Light (2020) - WEB FLAC", "Red Hot Chili Peppers/Red Hot Chili Peppers - The Getaway (2016) [FLAC24]",
+   "Autechre/2013 - Exai [FLAC24]", "Khruangbin/2015 - The Universe Smiles Upon You [FLAC]", "Sault/2020 - Untitled (Black Is) [FLAC]"].forEach((p) => state.selection.add(p));
+}
+
+function seedCompletedJob() {
+  const paths = Array.from(state.selection);
+  state.exportJob = {
+    id: "job-demo-done",
+    state: "done",
+    total: paths.length,
+    copied: paths.length,
+    errors: 0,
+    started: Math.floor(Date.now() / 1000) - 134,
+    finished: Math.floor(Date.now() / 1000),
+    log: [{ k: "copy", t: "job " + paths.length + " albums, volume /Volumes/ECHO" }],
+    albums: paths.map((p) => { const a = ALBUMS.find((x) => x.path === p); return { path: p, artist: a.artist, display_title: a.display_title, state: "done", bytes_copied: a.size_bytes, size_bytes: a.size_bytes }; })
+  };
+}
+
+function switchTo(view) {
+  document.querySelector("dialog[open]")?.close();
+  state.demo = true;
+  try {
+    if (view === "selecting") { seedSelectionForDemo(); state.view = "library"; }
+    else if (view === "exporting") { seedSelectionForDemo(); beginJob(Array.from(state.selection)); }
+    else if (view === "done") { seedSelectionForDemo(); seedCompletedJob(); state.view = "done"; }
+    else if (view === "error") { seedSelectionForDemo(); beginJob(Array.from(state.selection)); const job = state.exportJob; if (job) { job.errorCode = job.errorCode || "card-removed"; pauseJob(); } state.view = "error"; }
+    else { state.view = view; state.selection.clear(); state.exportJob = null; if (view === "no-card") state.cardMounted = false; else state.cardMounted = true; }
+  } finally {
+    state.demo = false;
+  }
+  render();
+}
+
+$("#switcherRow").hidden = false;
+document.querySelectorAll("[data-switch]").forEach((b) =>
+  b.addEventListener("click", () => switchTo(b.dataset.switch)));
+
+$("#refreshBtn").addEventListener("click", refreshVolumes);
+$("#ejectBtn").addEventListener("click", ejectCard);
+
+try {
+  updateHeader();
+  render();
+} catch (err) {
+  $("#view").textContent = "Ошибка инициализации прототипа: " + err.message;
+}
+</script>
+</body>
+</html>

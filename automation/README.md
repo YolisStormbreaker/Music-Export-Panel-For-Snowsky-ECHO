@@ -34,6 +34,10 @@ python3 sw_fetch.py --artist "Tame Impala" --albums albums.json --dry
 python3 sw_fetch.py --artist "Tame Impala" --albums albums.json --verify
 ```
 
+For playlist singles and compilations whose folder has no year, or has one
+file, `playlist_album_fetch.py plan.json` uses a looser artist+title match and
+allows 1–60 files. It still refuses lossy files and ranks by quality.
+
 `albums.json` is a list of `{"album": "...", "year": 2010}`. The picker refuses
 lossy files, rejects live/remix/compilation folders and tries a few users when a
 transfer is refused. Quality order is bit depth first, then sample rate.

@@ -236,7 +236,7 @@ free-space validation, copy with pause and cancel, restore of an old card copy
 on failure, cover cache and resize, manifest caching, card scan/compare and the
 content signature, the Unicode normalisation of card names, cue parsing and
 virtual tracks, playlist merge and cue windows, player state, and every
-endpoint. Coverage of `app.py` is above 88 %.
+endpoint.
 
 ## Limits
 

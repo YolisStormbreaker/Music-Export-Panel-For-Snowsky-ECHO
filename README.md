@@ -212,6 +212,7 @@ static/                 app.js and app.css, generated from the design source
 design/                 the Open Design prototype, acceptance notes, icon sources
 tools/build-template.py regenerates the classic page from design/
 tools/genre_map.py      genre normalisation, shared with the NAS manifest
+automation/             command-line release search, lyrics, cue split, card sync
 nas/                    scripts that run inside the beets container
 tests/                  259 pytest checks
 docs/screenshots/       the images above

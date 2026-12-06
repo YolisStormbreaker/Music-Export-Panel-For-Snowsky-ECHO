@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).absolute().parents[1] / "tools"))
 
 from genre_map import CANONICAL, canonical_genre  # noqa: E402
 

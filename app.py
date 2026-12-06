@@ -11,16 +11,29 @@ import os
 import shutil
 import plistlib
 import subprocess
+import sys
 import threading
 import time
 import unicodedata
 import uuid
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request, send_file
+from player import (TranscodeCache, content_type, m3u, needs_transcode,
+                    parse_range, safe_name)
+from player_state import PlayerStore
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "nas"))
+import cue_tracks  # noqa: E402
+import digest as nas_digest  # noqa: E402
+from playlists import (PlaylistStore, display_name, index_entry, is_playlist_key,
+                       merge, parse_m3u_entries, read_identity, ssh_run)
+
+from flask import (Flask, Response, jsonify, redirect, render_template,
+                   request, send_file)
 
 BASE = Path(__file__).resolve().parent
 CACHE = BASE / "manifest-cache.json"
+CARD_DIGESTS = BASE / "card-digests.json"
 # The SSH alias and the two NAS paths are configurable so the panel can be
 # pointed at another machine without editing the code.
 NAS_HOST = os.environ.get("MUSIC_EXPORT_NAS_HOST", "nas-root").strip() or "nas-root"
@@ -224,9 +237,30 @@ def volumes() -> list[dict]:
 
 @app.get("/")
 def index():
-    """EXPORT_DEV=1 brings back the review aids (state switcher, simulated failure)."""
+    """The panel is the front door; the export page moved to /classic."""
+    return redirect("/panel")
+
+
+@app.get("/classic")
+def classic():
+    """The export page, kept for the day the panel cannot do something.
+
+    EXPORT_DEV=1 brings back the review aids (state switcher, simulated failure).
+    """
     dev = os.environ.get("EXPORT_DEV") == "1"
     return render_template("index.html", dev=dev)
+
+
+@app.get("/panel")
+def panel():
+    """The new panel: real library, real playback, one screen for now."""
+    return render_template("panel.html")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    """No icon yet; a 204 keeps the console clean."""
+    return Response(status=204)
 
 
 @app.get("/api/manifest")
@@ -244,6 +278,8 @@ def api_manifest():
 def api_refresh():
     try:
         data = fetch_manifest()
+        with _tracks_guard:
+            _tracks_cache.clear()
     except Exception as exc:
         return jsonify({"error": str(exc)}), 502
     return jsonify({"albums_total": data.get("albums_total"), "generated": data.get("generated")})
@@ -286,7 +322,533 @@ def api_cover():
     return resp
 
 
-AUDIO_SUFFIXES = {".flac", ".mp3", ".m4a", ".wav"}
+AUDIO_CACHE = BASE / ".audio-cache"
+PLAYER_STATE = BASE / ".player-state.json"
+PLAYER = PlayerStore(PLAYER_STATE)
+PLAYLISTS = PlaylistStore(ssh_run(NAS_HOST))
+TRANSCODES = TranscodeCache(AUDIO_CACHE, NAS_LIBRARY, NAS_HOST, shell_quote)
+_playlists_cache = None
+_lyrics_cache: dict[str, tuple[float, str]] = {}
+
+
+def card_root() -> Path | None:
+    """The player's card, when it is mounted right now."""
+    try:
+        state = player_state(volumes()) or {}
+    except Exception:
+        return None
+    card = Path(str(state.get("card") or ""))
+    return card if card.is_dir() else None
+
+
+def write_replica(key: str, text: str) -> bool:
+    """The card keeps a copy of the panel's playlists, with the same MXID."""
+    if not key.startswith("_Playlists/"):
+        return False
+    root = card_root()
+    if root is None:
+        return False
+    target = root / (display_name(key) + ".m3u")
+    try:
+        target.write_text(text, encoding="utf-8")
+        return True
+    except OSError:
+        return False
+
+
+def reset_playlists_cache() -> None:
+    global _playlists_cache
+    with _lock:
+        _playlists_cache = None
+_lyrics_cache: dict[str, tuple[float, str]] = {}
+NAS_RANGE_READ = os.environ.get(
+    "MUSIC_EXPORT_NAS_RANGE_READ",
+    "/volume1/docker/music-tools/beets/config/range_read.py")
+TRACKS_TTL = 120
+_tracks_cache: dict[str, tuple[float, dict]] = {}
+_tracks_guard = threading.Lock()
+
+
+def album_paths() -> set[str]:
+    """Album paths from the manifest; the only folders the player may read."""
+    return {album.get("path", "") for album in load_manifest().get("albums", [])}
+
+
+def fetch_tracks(rel: str) -> dict:
+    """Tracks of one album, asked from the NAS and cached for two minutes."""
+    with _tracks_guard:
+        hit = _tracks_cache.get(rel)
+        if hit and time.time() - hit[0] < TRACKS_TTL:
+            return hit[1]
+
+    command = ("export PATH=$PATH:/usr/local/bin; docker exec -u abc beets python3 "
+               "/config/track_list.py " + shell_quote(rel))
+    res = run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12", NAS_HOST, command])
+    if res.returncode != 0:
+        raise RuntimeError(res.stderr.strip() or "ssh failed")
+
+    data = json.loads(res.stdout)
+    if data.get("error"):
+        raise RuntimeError(data["error"])
+
+    with _tracks_guard:
+        _tracks_cache[rel] = (time.time(), data)
+    return data
+
+
+def track_record(rel: str) -> dict | None:
+    folder, _, name = rel.rpartition("/")
+    if not folder:
+        return None
+    try:
+        data = fetch_tracks(folder)
+    except Exception:
+        return None
+    return next((item for item in data.get("tracks", []) if item.get("file") == name), None)
+
+
+@app.get("/api/album/tracks")
+def api_album_tracks():
+    """Track list of one album for the player; read from the NAS tags."""
+    rel = (request.args.get("path") or "").strip("/")
+    if not rel:
+        return jsonify({"error": "path is required"}), 400
+    try:
+        known = album_paths()
+    except Exception:
+        return jsonify({"error": "manifest unavailable"}), 502
+    if rel not in known:
+        return jsonify({"error": "unknown album"}), 404
+    try:
+        return jsonify(fetch_tracks(rel))
+    except Exception as exc:                            # noqa: BLE001
+        return jsonify({"error": str(exc)}), 502
+
+
+@app.get("/api/track/lyrics")
+def api_track_lyrics():
+    """The lyrics stored in the file, read on demand and cached for a minute."""
+    rel = (request.args.get("path") or "").strip("/")
+    name, problem = locate_track(rel)
+    if problem:
+        return jsonify({"error": problem}), TRACK_ERRORS[problem]
+    now = time.time()
+    with _lock:
+        hit = _lyrics_cache.get(rel)
+    if hit and now - hit[0] < 120:
+        return jsonify({"lyrics": hit[1]})
+    # the container sees the library at /music, not at the host's /volume1/music
+    command = ("export PATH=$PATH:/usr/local/bin; docker exec -u abc beets python3 "
+               "/config/lyrics_io.py --read " + shell_quote("/music/" + rel))
+    proc = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12",
+                           NAS_HOST, command], capture_output=True, text=True, timeout=60)
+    try:
+        text = json.loads(proc.stdout or "{}").get("lyrics", "")
+    except json.JSONDecodeError:
+        text = ""
+    with _lock:
+        _lyrics_cache[rel] = (now, text)
+        if len(_lyrics_cache) > 200:
+            _lyrics_cache.clear()
+    return jsonify({"lyrics": text})
+
+
+@app.get("/api/track/audio")
+def api_track_audio():
+    """One track with byte ranges, so the browser can seek.
+
+    Formats the browser cannot decode are converted to FLAC once and served
+    from a cache; ALAC and APE are lossless, so nothing is lost on the way.
+    """
+    rel = (request.args.get("path") or "").strip("/")
+    name, problem = locate_track(rel)
+    if problem:
+        return jsonify({"error": problem}), TRACK_ERRORS[problem]
+
+    record = track_record(rel) or {}
+    codec = str(record.get("codec") or "")
+    size = int(record.get("size") or 0)
+
+    if needs_transcode(name, codec):
+        return audio_transcoded(rel, size)
+    if not size:
+        return jsonify({"error": "unknown track"}), 404
+
+    try:
+        span = parse_range(request.headers.get("Range"), size)
+    except ValueError:
+        return Response(status=416, headers={"Content-Range": "bytes */%d" % size})
+    return stream_range(rel, size, span, name, codec)
+
+
+TRACK_ERRORS = {"path is required": 400, "manifest unavailable": 502,
+                "unknown album": 404}
+
+
+def locate_track(rel: str) -> tuple[str, str]:
+    """(file name, "") for a library track, or ("", what is wrong with it)."""
+    folder, _, name = rel.rpartition("/")
+    if not folder or not name:
+        return "", "path is required"
+    known = album_known(folder)
+    if known is None:
+        return "", "manifest unavailable"
+    if not known:
+        return "", "unknown album"
+    return name, ""
+
+
+def album_known(folder: str) -> bool | None:
+    """Is this folder in the library? None when the manifest cannot be read."""
+    try:
+        return folder in album_paths()
+    except Exception:
+        return None
+
+
+def audio_transcoded(rel: str, size: int):
+    """Serve the FLAC the transcoder cached, or say it could not be made."""
+    cached = TRANSCODES.ensure(rel, size)
+    if cached is None:
+        return jsonify({"error": "transcode failed"}), 502
+    resp = send_file(cached, mimetype="audio/flac", conditional=True)
+    resp.headers["Accept-Ranges"] = "bytes"
+    return resp
+
+
+def stream_range(rel: str, size: int, span, name: str, codec: str):
+    """Stream the requested byte range straight off the NAS."""
+    start, end = span if span else (0, size - 1)
+    length = end - start + 1
+    remote = "%s/%s" % (NAS_LIBRARY, rel)
+    command = "python3 %s %s %d %d" % (shell_quote(NAS_RANGE_READ), shell_quote(remote), start, length)
+    proc = subprocess.Popen(
+        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=12", NAS_HOST, command],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+    def stream():
+        try:
+            while True:
+                chunk = proc.stdout.read(65536) if proc.stdout else b""
+                if not chunk:
+                    break
+                yield chunk
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+
+    response = Response(stream(), status=206 if span else 200,
+                        mimetype=content_type(name, codec), direct_passthrough=True)
+    response.headers["Accept-Ranges"] = "bytes"
+    response.headers["Content-Length"] = str(length)
+    if span:
+        response.headers["Content-Range"] = "bytes %d-%d/%d" % (start, end, size)
+    return response
+
+
+@app.get("/api/player/state")
+def api_player_state():
+    """The queue, the position and the modes, as the panel last left them.
+
+    The browser keeps no authoritative copy: a reload asks for this, so the
+    queue survives a tab refresh and a second window sees the same thing.
+    """
+    return jsonify(PLAYER.load())
+
+
+@app.patch("/api/player/state")
+def api_player_patch():
+    """Merge a partial state over the stored one and return the result."""
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "a JSON object is required"}), 400
+    return jsonify(PLAYER.patch(payload))
+
+
+def _clear_queue(state: dict) -> None:
+    state["queue"] = []
+    state["index"] = -1
+    state["position"] = 0.0
+
+
+@app.post("/api/player/queue")
+def api_player_queue():
+    """Queue mutations the panel performs: replace, append, clear, jump.
+
+    Every mutation goes through `PLAYER.mutate`, so a read and its write happen
+    under one lock; doing it in two calls loses a concurrent append. Entries are
+    checked against the library first, so a stale tab cannot push a path that no
+    album owns.
+    """
+    payload = request.get_json(silent=True) or {}
+    action = payload.get("action")
+
+    if action == "clear":
+        return jsonify(PLAYER.mutate(_clear_queue))
+    if action == "jump":
+        return queue_jump(payload)
+    if action in ("replace", "append"):
+        return queue_set(payload, action)
+    return jsonify({"error": "unknown action"}), 400
+
+
+def queue_jump(payload: dict):
+    """Move the play head; an index outside the queue clears it."""
+    try:
+        index = int(payload.get("index", -1))
+    except (TypeError, ValueError):
+        return jsonify({"error": "index must be a number"}), 400
+    if index < 0:
+        return jsonify({"error": "index out of range"}), 400
+
+    def jump(state: dict) -> None:
+        inside = index < len(state["queue"])
+        state["index"] = index if inside else -1
+        state["position"] = 0.0
+
+    state = PLAYER.mutate(jump)
+    if state["index"] < 0:
+        return jsonify({"error": "index out of range"}), 400
+    return jsonify(state)
+
+
+def queue_set(payload: dict, action: str):
+    """Replace the queue or append to it, keeping only library tracks."""
+    tracks = payload.get("tracks")
+    if not isinstance(tracks, list) or not tracks:
+        return jsonify({"error": "tracks must be a non-empty list"}), 400
+    allowed = _library_entries(tracks)
+    if not allowed:
+        return jsonify({"error": "no track belongs to the library"}), 400
+
+    def replace(state: dict) -> None:
+        state["queue"] = allowed
+        try:
+            wanted = int(payload.get("index", 0))
+        except (TypeError, ValueError):
+            wanted = 0
+        # the index travels with the queue: a second patch could land before
+        # this write and be validated against the old, shorter queue
+        state["index"] = wanted if 0 <= wanted < len(allowed) else 0
+        state["position"] = 0.0
+
+    def append(state: dict) -> None:
+        state["queue"] = state["queue"] + allowed
+        if state["index"] < 0:
+            state["index"] = 0
+
+    return jsonify(PLAYER.mutate(replace if action == "replace" else append))
+
+
+def _library_entries(items) -> list[dict]:
+    """Keep the entries that point into an album the manifest knows."""
+    if not isinstance(items, list):
+        return []
+    known = album_paths()
+    kept = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        folder = str(item.get("path") or "").strip("/").rpartition("/")[0]
+        if folder in known:
+            kept.append(item)
+    return kept
+
+
+@app.get("/api/playlists")
+def api_playlists():
+    """Every M3U in the library: the panel's own and the ones rips carry.
+
+    The list is cached for a minute: each entry needs its file read to count
+    tracks, and the player's shares scale with the library.
+    """
+    global _playlists_cache
+    with _lock:
+        hit = _playlists_cache
+    if hit and time.time() - hit[0] < 60:
+        return jsonify({"playlists": hit[1]})
+
+    index = PLAYLISTS.read_index()
+    out = []
+    for key in PLAYLISTS.list_files():
+        text = PLAYLISTS.read(key) or ""
+        entries = parse_m3u_entries(text)
+        playlist_id = read_identity(text)
+        snapshot = index.get(playlist_id) if playlist_id else None
+        out.append({
+            "name": display_name(key),
+            "path": key,
+            "kind": "user" if key.startswith("_Playlists/") else "album",
+            "folder": key.rsplit("/", 1)[0] if "/" in key else "",
+            "id": playlist_id,
+            "tracks": len(entries),
+            "duration": round(sum(entry.get("duration", 0) for entry in entries), 1),
+            "synced_at": (snapshot or {}).get("synced_at"),
+        })
+    with _lock:
+        _playlists_cache = (time.time(), out)
+    return jsonify({"playlists": out})
+
+
+@app.get("/api/playlists/<path:name>")
+def api_playlist(name):
+    if not is_playlist_key(name):
+        return jsonify({"error": "no such playlist"}), 404
+    text = PLAYLISTS.read(name)
+    if text is None:
+        return jsonify({"error": "no such playlist"}), 404
+    return jsonify({
+        "name": display_name(name),
+        "path": name,
+        "id": read_identity(text),
+        "entries": parse_m3u_entries(text),
+    })
+
+
+@app.put("/api/playlists/<path:name>")
+def api_playlist_save(name):
+    """Replace a playlist with the given entries and move its base forward."""
+    payload = request.get_json(silent=True) or {}
+    entries = _library_entries(payload.get("entries"))
+    # An empty playlist is a real thing: "create it now, fill it later". A
+    # selection where nothing is in the library is not, and stays an error.
+    if not entries and not (payload.get("allow_empty") and not payload.get("entries")):
+        return jsonify({"error": "no entry belongs to the library"}), 400
+    key = name if is_playlist_key(name) else PLAYLISTS.home_key(safe_name(name))
+    clean = display_name(key)
+    playlist_id = str(payload.get("id") or uuid.uuid4().hex)
+    body = m3u(entries, clean, playlist_id)
+    if not PLAYLISTS.write(key, body):
+        detail = getattr(PLAYLISTS, "last_error", "")
+        print("playlist write failed: %s" % detail, flush=True)
+        return jsonify({"error": "the NAS did not accept the file", "detail": detail}), 502
+    replica = write_replica(key, body)
+    # the snapshot is the last state both sides agreed on; if the card copy did
+    # not land, moving it forward would later blame a stale card for the change
+    if replica or not key.startswith("_Playlists/"):
+        index = PLAYLISTS.read_index()
+        index[playlist_id] = index_entry(playlist_id, clean, entries, int(time.time() * 1000))
+        PLAYLISTS.write_index(index)
+    reset_playlists_cache()
+    return jsonify({"name": clean, "path": key, "id": playlist_id,
+                    "tracks": len(entries), "replica": replica})
+
+
+@app.post("/api/playlists/<path:name>/rename")
+def api_playlist_rename(name):
+    """Rename a playlist in place: the file moves, the id stays."""
+    if not is_playlist_key(name):
+        return jsonify({"error": "no such playlist"}), 404
+    payload = request.get_json(silent=True) or {}
+    wanted = safe_name(payload.get("name") or "")
+    if not wanted:
+        return jsonify({"error": "a name is required"}), 400
+    text = PLAYLISTS.read(name)
+    if text is None:
+        return jsonify({"error": "no such playlist"}), 404
+    folder, _, old_file = name.rpartition("/")
+    suffix = ".m3u8" if old_file.lower().endswith(".m3u8") else ".m3u"
+    new_key = (folder + "/" if folder else "") + wanted + suffix
+    if new_key == name:
+        return jsonify({"name": wanted, "path": name, "id": read_identity(text)})
+    if PLAYLISTS.read(new_key) is not None:
+        return jsonify({"error": "a playlist with that name already exists"}), 409
+    if not PLAYLISTS.write(new_key, text):
+        return jsonify({"error": "the NAS did not accept the new name"}), 502
+    PLAYLISTS.remove(name)
+    playlist_id = read_identity(text)
+    if playlist_id:
+        index = PLAYLISTS.read_index()
+        if playlist_id in index:
+            index[playlist_id]["name"] = wanted
+            PLAYLISTS.write_index(index)
+    root = card_root()
+    if root is not None and name.startswith("_Playlists/"):
+        old_card = root / (display_name(name) + ".m3u")
+        if old_card.exists():
+            old_card.unlink()
+            write_replica(new_key, text)
+    reset_playlists_cache()
+    return jsonify({"name": wanted, "path": new_key, "id": playlist_id})
+
+
+@app.get("/api/playlists/<path:name>/compare")
+def api_playlist_compare(name):
+    """Three-way view of a panel playlist: the NAS copy against the card's."""
+    if not is_playlist_key(name) or not name.startswith("_Playlists/"):
+        return jsonify({"error": "only panel playlists have a replica"}), 404
+    text = PLAYLISTS.read(name)
+    if text is None:
+        return jsonify({"error": "no such playlist"}), 404
+    root = card_root()
+    if root is None:
+        return jsonify({"error": "the card is not mounted"}), 404
+    card_file = root / (display_name(name) + ".m3u")
+    device_text = card_file.read_text(encoding="utf-8") if card_file.exists() else ""
+    nas = parse_m3u_entries(text)
+    device = parse_m3u_entries(device_text)
+    playlist_id = read_identity(text) or ""
+    index = PLAYLISTS.read_index()
+    base = (index.get(playlist_id) or {}).get("entries") or []
+    result = merge(base, nas, device)
+    return jsonify({"name": display_name(name), "path": name, "id": playlist_id,
+                    "state": result["state"], "nas": nas, "device": device,
+                    "merged": result["merged"],
+                    "device_present": card_file.exists()})
+
+
+@app.post("/api/playlists/<path:name>/apply")
+def api_playlist_apply(name):
+    """Take one side of the comparison and write it to both."""
+    if not is_playlist_key(name) or not name.startswith("_Playlists/"):
+        return jsonify({"error": "only panel playlists have a replica"}), 404
+    payload = request.get_json(silent=True) or {}
+    side = payload.get("side")
+    text = PLAYLISTS.read(name)
+    if text is None:
+        return jsonify({"error": "no such playlist"}), 404
+    root = card_root()
+    if root is None:
+        return jsonify({"error": "the card is not mounted"}), 404
+    card_file = root / (display_name(name) + ".m3u")
+    if side == "nas":
+        written = card_file.write_text(text, encoding="utf-8") or True
+        return jsonify({"applied": "nas", "written": bool(written)})
+    if side == "device":
+        device = card_file.read_text(encoding="utf-8") if card_file.exists() else ""
+        if not device:
+            return jsonify({"error": "the card has no copy"}), 404
+        if not PLAYLISTS.write(name, device):
+            return jsonify({"error": "the NAS did not accept the file"}), 502
+        reset_playlists_cache()
+        return jsonify({"applied": "device"})
+    return jsonify({"error": "side must be nas or device"}), 400
+
+
+@app.delete("/api/playlists/<path:name>")
+def api_playlist_delete(name):
+    if not is_playlist_key(name):
+        return jsonify({"error": "no such playlist"}), 404
+    clean = display_name(name)
+    text = PLAYLISTS.read(name)
+    if text is None:
+        return jsonify({"error": "no such playlist"}), 404
+    playlist_id = read_identity(text)
+    PLAYLISTS.remove(name)
+    if name.startswith("_Playlists/"):
+        root = card_root()
+        if root is not None:
+            (root / (display_name(name) + ".m3u")).unlink(missing_ok=True)
+    if playlist_id:
+        index = PLAYLISTS.read_index()
+        if index.pop(playlist_id, None) is not None:
+            PLAYLISTS.write_index(index)
+    reset_playlists_cache()
+    return jsonify({"removed": clean})
+
+
+AUDIO_SUFFIXES = {".flac", ".mp3", ".m4a", ".wav", ".ape",
+                  ".aiff", ".aif", ".ogg", ".opus", ".dsf", ".dff"}
 
 
 def audio_entries(folder: Path) -> list[Path]:
@@ -361,6 +923,52 @@ def audio_bytes(folder: str, names: list[str]) -> int:
     return total
 
 
+_card_digests: dict[str, list] = {}
+_digest_guard = threading.Lock()
+
+
+def _load_card_digests() -> None:
+    try:
+        data = json.loads(CARD_DIGESTS.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            _card_digests.update(data)
+    except (OSError, json.JSONDecodeError):
+        pass
+
+
+def _save_card_digests() -> None:
+    try:
+        part = CARD_DIGESTS.with_suffix(".tmp")
+        part.write_text(json.dumps(_card_digests, ensure_ascii=False), encoding="utf-8")
+        os.replace(part, CARD_DIGESTS)
+    except OSError:
+        pass
+
+
+def _card_digest(folder: Path, audio: list[str]) -> str:
+    """Hash the first block, cached until the file names or mtimes change."""
+    key = str(folder)
+    signature = []
+    for name in sorted(audio):
+        try:
+            stat = os.stat(os.path.join(folder, name))
+            signature.append([unicodedata.normalize("NFC", name),
+                              stat.st_size, stat.st_mtime_ns])
+        except OSError:
+            signature.append([name, 0, 0])
+    with _digest_guard:
+        hit = _card_digests.get(key)
+    if hit and hit[0] == signature:
+        return hit[1]
+    value = nas_digest.album_digest(str(folder), audio)
+    with _digest_guard:
+        _card_digests[key] = [signature, value]
+    return value
+
+
+_load_card_digests()
+
+
 def card_albums(root: Path) -> list[dict]:
     """Album folders on the card at any depth, plus their size and track count."""
     found = []
@@ -370,10 +978,12 @@ def card_albums(root: Path) -> list[dict]:
                  if Path(f).suffix.lower() in AUDIO_SUFFIXES and not disposable(f)]
         if not audio:
             continue
+        sheet = cue_tracks.find(folder, audio)
         found.append({"path": unicodedata.normalize(
             "NFC", Path(folder).relative_to(root).as_posix()),
                       "card_size_bytes": audio_bytes(folder, audio),
-                      "card_tracks": len(audio)})
+                      "card_tracks": len(sheet["tracks"]) if sheet else len(audio),
+                      "card_digest": _card_digest(folder, audio)})
     return sorted(found, key=lambda album: album["path"].lower())
 
 
@@ -389,7 +999,9 @@ def compare_card(root: Path) -> dict:
             row["status"] = "card-only"
             totals["card_only"] += 1
         elif (source.get("size_bytes") == item["card_size_bytes"]
-              and source.get("tracks") == item["card_tracks"]):
+              and source.get("tracks") == item["card_tracks"]
+              and (not source.get("digest")
+                   or source.get("digest") == item.get("card_digest"))):
             row["status"] = "same"
             totals["same"] += 1
         else:
@@ -399,6 +1011,7 @@ def compare_card(root: Path) -> dict:
             totals["differs"] += 1
         totals["all"] += 1
         rows.append(row)
+    _save_card_digests()
     return {"albums": rows, "totals": totals}
 
 
@@ -462,12 +1075,27 @@ def card_one_album(rel: str, root: Path, kind: str) -> None:
     target = safe_target(root, rel)
     if target is None:
         raise OSError("bad path")
+    if kind != "refresh":
+        if target.exists():
+            shutil.rmtree(target)
+        return
+    backup = None
     if target.exists():
-        shutil.rmtree(target)
-    if kind == "refresh":
+        # a failed refresh must put the old, playable copy back
+        backup = target.with_name("." + target.name + ".mxbak-" + uuid.uuid4().hex[:8])
+        os.replace(target, backup)
+    try:
         ok, detail = stream_album(rel, root)
         if not ok:
             raise OSError(detail or "tar failed")
+    except BaseException:
+        if target.exists():
+            shutil.rmtree(target, ignore_errors=True)
+        if backup is not None and backup.exists():
+            os.replace(backup, target)
+        raise
+    if backup is not None:
+        shutil.rmtree(backup, ignore_errors=True)
 
 
 def apply_one_album(job_id: str, kind: str, root: Path, album: dict) -> None:
@@ -499,9 +1127,19 @@ def run_card_job(job_id: str, kind: str, root: Path, albums: list[dict]) -> None
         finish_card_copy(job_id, root, albums)
         # the album files changed, so the player's cover cache is stale; the
         # export ends the same way
-        refresh_covers(job_id, root)
-    job_update(job_id, state="done", stage="done", current=None,
-               error_code="card-operation-failed" if JOBS[job_id].get("errors") else None)
+        if not JOBS[job_id].get("cancel_requested"):
+            refresh_covers(job_id, root)
+    cancelled = bool(JOBS[job_id].get("cancel_requested"))
+    errors = JOBS[job_id].get("errors") or 0
+    if cancelled:
+        job_update(job_id, state="cancelled", stage="cancelled", current=None,
+                   error_code=None)
+    elif errors:
+        job_update(job_id, state="error", stage="error", current=None,
+                   error_code="card-operation-failed",
+                   error_detail="%d album(s) failed; see the job log" % errors)
+    else:
+        job_update(job_id, state="done", stage="done", current=None, error_code=None)
 
 
 def finish_card_copy(job_id: str, root: Path, albums: list[dict]) -> None:
@@ -545,30 +1183,32 @@ def start_card_job(kind: str, root: Path, paths: list[str]) -> str:
     return job_id
 
 
-@app.post("/api/card/delete")
-def api_card_delete():
+def card_job_request(kind: str, done_key: str):
+    """Shared body of the card delete and refresh endpoints."""
     payload = request.get_json(silent=True) or {}
     root = volume_root(payload.get("volume", ""))
-    if root is None:
-        return jsonify({"error": "volume not mounted", "deleted": [], "failed": []}), 404
+    test_root = os.environ.get("EXPORT_TEST_ROOT", "")
+    test_root = str(Path(test_root).resolve()) if test_root else ""
+    allowed = (root is not None and
+               (any(Path(item["path"]).resolve() == root for item in volumes())
+                or (test_root and str(root).startswith(test_root))))
+    if root is None or not allowed:
+        return jsonify({"error": "volume is not a mounted card",
+                        done_key: [], "failed": []}), 404
     paths = [rel for rel in payload.get("paths", []) if safe_target(root, rel)]
     if not paths:
-        return jsonify({"error": "nothing to delete"}), 400
-    return jsonify({"job": start_card_job("delete", root, paths),
-                    "covers_stale": True})
+        return jsonify({"error": "nothing to " + kind}), 400
+    return jsonify({"job": start_card_job(kind, root, paths), "covers_stale": True})
+
+
+@app.post("/api/card/delete")
+def api_card_delete():
+    return card_job_request("delete", "deleted")
 
 
 @app.post("/api/card/refresh")
 def api_card_refresh():
-    payload = request.get_json(silent=True) or {}
-    root = volume_root(payload.get("volume", ""))
-    if root is None:
-        return jsonify({"error": "volume not mounted", "refreshed": [], "failed": []}), 404
-    paths = [rel for rel in payload.get("paths", []) if safe_target(root, rel)]
-    if not paths:
-        return jsonify({"error": "nothing to refresh"}), 400
-    return jsonify({"job": start_card_job("refresh", root, paths),
-                    "covers_stale": True})
+    return card_job_request("refresh", "refreshed")
 
 
 @app.get("/api/card")
@@ -687,12 +1327,14 @@ def classify_error(exc: BaseException, vol: Path) -> tuple[str, str]:
     return "unknown", text[:200]
 
 
-def pump_stream(src, dst, parser, chunk_size: int = 65536) -> None:
-    """Copy the tar stream through, reporting progress on the way."""
+def pump_stream(src, dst, parser, chunk_size: int = 65536, stop=None) -> bool:
+    """Copy the tar stream through, reporting progress; False when told to stop."""
     while True:
+        if stop and stop():
+            return False
         chunk = src.read(chunk_size)
         if not chunk:
-            return
+            return True
         parser.feed(chunk)
         dst.write(chunk)
         dst.flush()
@@ -766,6 +1408,15 @@ def remove_partial_album(album_dir: Path, vol: Path, rel: str, job_id: str) -> N
         pass
 
 
+def instant_speed(now: float, last: list, done: int) -> float:
+    """Bytes per second since the previous sample; 0 when the sample is useless."""
+    if not last[0]:
+        return 0.0
+    dt = now - last[0]
+    delta = done - last[1]
+    return delta / dt if dt > 0.05 and delta > 0 else 0.0
+
+
 def progress_callback(job_id: str):
     """on_file handler: bytes of the current album plus an average speed."""
     album_bytes = JOBS[job_id].get("current", {}).get("size_bytes") or 0
@@ -786,13 +1437,10 @@ def progress_callback(job_id: str):
                 cur["bytes_copied"] = min(seen, album_bytes or seen)
                 JOBS[job_id]["current"] = dict(cur)
                 JOBS[job_id]["done_bytes"] = done_before + cur["bytes_copied"]
-            if last_speed[0]:
-                dt = now - last_speed[0]
-                delta = JOBS[job_id]["done_bytes"] - last_speed[1]
-                if dt > 0.05 and delta > 0:
-                    inst = delta / dt
-                    prev = JOBS[job_id].get("speed") or inst
-                    JOBS[job_id]["speed"] = int(prev * 0.6 + inst * 0.4)
+            inst = instant_speed(now, last_speed, JOBS[job_id]["done_bytes"])
+            if inst:
+                prev = JOBS[job_id].get("speed") or inst
+                JOBS[job_id]["speed"] = int(prev * 0.6 + inst * 0.4)
             last_speed[0], last_speed[1] = now, JOBS[job_id]["done_bytes"]
 
     return on_file
@@ -808,26 +1456,58 @@ def start_copy_processes(rel: str, vol: Path):
     return ssh, untar
 
 
-def copy_album(job_id: str, rel: str, vol: Path) -> None:
-    """Stream one album from the NAS with tar over ssh (no rsync dependency)."""
-    ssh, untar = start_copy_processes(rel, vol)
-    assert ssh.stdout is not None and untar.stdin is not None
-    parser = TarProgress(progress_callback(job_id))
-    album_dir = vol / rel
+def copy_album(job_id: str, rel: str, vol: Path) -> bool:
+    """Stream one album from the NAS; False when the user cancelled midway."""
+    album_dir = safe_target(vol, rel)
+    if album_dir is None:
+        raise ValueError("album path leaves the target volume")
+    backup = None
+    success = False
+    if album_dir.exists():
+        # overwriting in place leaves files the new edition no longer has, and
+        # a failed transfer would leave no album at all; move the old one aside
+        backup = album_dir.with_name("." + album_dir.name + ".mxbak-" + uuid.uuid4().hex[:8])
+        os.replace(album_dir, backup)
     try:
-        pump_stream(ssh.stdout, untar.stdin, parser)
-    finally:
+        ssh, untar = start_copy_processes(rel, vol)
+        assert ssh.stdout is not None and untar.stdin is not None
+        parser = TarProgress(progress_callback(job_id))
+        finished = False
         try:
-            untar.stdin.close()
-        except Exception:
-            pass
-    out, err = untar.communicate()
-    ssh_err = ssh.stderr.read().decode(errors="replace") if ssh.stderr else ""
-    rc_ssh = ssh.wait()
-    report_copy_end(job_id, rel, vol, album_dir, rc_ssh, untar.returncode, ssh_err, err)
-    for line in (out or b"").decode(errors="replace").splitlines():
-        if line.strip():
-            log(job_id, line)
+            finished = pump_stream(
+                ssh.stdout, untar.stdin, parser,
+                stop=lambda: bool(JOBS.get(job_id, {}).get("cancel_requested")))
+        finally:
+            try:
+                untar.stdin.close()
+            except Exception:
+                pass
+        if not finished:
+            for proc in (ssh, untar):
+                if proc.poll() is None:
+                    proc.kill()
+            try:
+                ssh.stdout.close()
+            except Exception:
+                pass
+            remove_partial_album(album_dir, vol, rel, job_id)
+            return False
+        out, err = untar.communicate()
+        ssh_err = ssh.stderr.read().decode(errors="replace") if ssh.stderr else ""
+        rc_ssh = ssh.wait()
+        report_copy_end(job_id, rel, vol, album_dir, rc_ssh, untar.returncode, ssh_err, err)
+        for line in (out or b"").decode(errors="replace").splitlines():
+            if line.strip():
+                log(job_id, line)
+        success = True
+        return True
+    finally:
+        if backup is not None:
+            if success:
+                shutil.rmtree(backup, ignore_errors=True)
+            else:
+                shutil.rmtree(album_dir, ignore_errors=True)
+                os.replace(backup, album_dir)
 
 
 def run_and_log(job_id: str, cmd: list[str], stdin_text: str | None = None) -> int:
@@ -863,8 +1543,8 @@ def wait_while_paused(job_id: str) -> bool:
     return bool(JOBS[job_id].get("cancel_requested"))
 
 
-def copy_one(job_id: str, idx: int, total: int, album: dict, vol: Path) -> None:
-    """Copy one album and move the job's counters."""
+def copy_one(job_id: str, idx: int, total: int, album: dict, vol: Path) -> bool:
+    """Copy one album and move the job's counters; False when cancelled."""
     rel = album["path"].strip("/")
     log(job_id, f"[{idx}/{total}] {rel}")
     job_update(job_id, stage="copying", index=idx,
@@ -874,9 +1554,13 @@ def copy_one(job_id: str, idx: int, total: int, album: dict, vol: Path) -> None:
                         "size_bytes": album.get("size_bytes", 0),
                         "state": "copying", "bytes_copied": 0})
     album["state"] = "copying"
-    copy_album(job_id, rel, vol)
+    if not copy_album(job_id, rel, vol):
+        album["state"] = "pending"
+        album["bytes_copied"] = 0
+        return False
     album["state"] = "done"
     album["bytes_copied"] = album.get("size_bytes", 0)
+    return True
 
 
 def copy_selection(job_id: str, albums: list[dict], vol: Path) -> bool:
@@ -887,7 +1571,8 @@ def copy_selection(job_id: str, albums: list[dict], vol: Path) -> bool:
             return False
         if not vol.exists():
             raise RuntimeError("target volume disappeared")
-        copy_one(job_id, idx, total, album, vol)
+        if not copy_one(job_id, idx, total, album, vol):
+            return False
         copied += 1
         job_update(job_id, copied=copied,
                    done_bytes=sum(a.get("size_bytes", 0) for a in albums if a["state"] == "done"))
@@ -922,25 +1607,35 @@ def refresh_covers(job_id: str, vol: Path) -> None:
         log(job_id, f"echo-sync exited with {proc.returncode}")
 
 
-def fix_card(job_id: str, vol: Path) -> None:
+def fix_card(job_id: str, vol: Path) -> bool:
     """Permissions, FAT order, macOS junk: the three passes after the copy."""
+    def stopped() -> bool:
+        return bool(JOBS.get(job_id, {}).get("cancel_requested"))
+
     job_update(job_id, stage="chmod", current=None)
     log(job_id, "Normalising permissions…")
     run_and_log(job_id, ["chmod", "-R", "u+rwX,go+rX", str(vol)])
+    if stopped():
+        return False
 
     job_update(job_id, stage="fat")
     log(job_id, "Copy finished, running FAT sorter…")
     rc = run_and_log(job_id, ["python3", str(FAT_SORTER), str(vol), "--no-progress"], stdin_text="\n")
     if rc != 0:
         log(job_id, f"fat-sorter exited with {rc}")
+    if stopped():
+        return False
 
     refresh_covers(job_id, vol)
+    if stopped():
+        return False
 
     job_update(job_id, stage="cleanup")
     log(job_id, "Cleaning macOS metadata…")
     rc = run_and_log(job_id, ["python3", str(VOLUME_CLEAN), str(vol), "-y"])
     if rc != 0:
         log(job_id, f"macos-volume-clean exited with {rc}")
+    return not stopped()
 
 
 def record_failure(job_id: str, exc: BaseException, albums: list[dict], vol: Path) -> None:
@@ -966,7 +1661,10 @@ def export_job(job_id: str, volume: str, albums: list[dict]) -> None:
             job_update(job_id, state="cancelled", stage="cancelled", finished=time.time())
             log(job_id, "Cancelled by user")
             return
-        fix_card(job_id, vol)
+        if not fix_card(job_id, vol):
+            job_update(job_id, state="cancelled", stage="cancelled", finished=time.time())
+            log(job_id, "Cancelled by user")
+            return
         done = sum(1 for a in albums if a.get("state") == "done")
         job_update(job_id, state="done", stage="done", finished=time.time(), current=None,
                    errors=sum(1 for a in albums if a.get("state") == "error"))
@@ -987,8 +1685,11 @@ def build_albums(paths: list[str], manifest: dict) -> list[dict]:
     by_path = {a["path"]: a for a in manifest.get("albums", [])}
     albums = []
     for raw in paths:
-        rel = raw.strip().strip("/")
-        src = by_path.get(rel, {})
+        rel = str(raw or "").strip().strip("/")
+        if rel not in by_path:
+            # unknown or traversing paths never reach tar in the library
+            continue
+        src = by_path[rel]
         albums.append({
             "path": rel,
             "artist": src.get("artist") or rel.split("/")[0],
@@ -1009,6 +1710,8 @@ def api_export():
     if not volume or not paths:
         return jsonify({"error": "volume and paths are required"}), 400
     albums = build_albums(paths, load_manifest_safe())
+    if not albums:
+        return jsonify({"error": "no path belongs to the library"}), 400
     job_id = uuid.uuid4().hex[:8]
     JOBS[job_id] = {
         "state": "running", "stage": "checking", "log": [], "copied": 0,
@@ -1042,8 +1745,10 @@ def api_job_pause(job_id: str):
 
 def eject_targets(items: list[dict], player: dict, volume: str) -> list[str]:
     """Everything that goes when the user asks to remove the card."""
-    if player["present"]:
-        return [item["path"] for item in items if item.get("role") in ("card", "internal")]
+    player_paths = {path for path in (player.get("card"), player.get("internal")) if path}
+    if player["present"] and volume in player_paths:
+        return sorted(player_paths)
+    # another removable volume is not part of the player: leave the player alone
     return [volume]
 
 
@@ -1059,6 +1764,9 @@ def api_eject():
     if not volume.startswith("/Volumes/"):
         return jsonify({"error": "only /Volumes paths can be ejected"}), 400
     items = volumes()
+    known = {item["path"] for item in items}
+    if volume not in known:
+        return jsonify({"error": "that volume is not mounted"}), 404
     player = player_state(items)
     targets = eject_targets(items, player, volume)
     ejected, failed = [], []

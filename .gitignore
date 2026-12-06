@@ -8,3 +8,10 @@ manifest-cache.json
 covers/
 *.log
 .DS_Store
+.audio-cache/
+.player-state.json
+card-digests.json
+.coverage-lcov.info
+htmlcov/
+.metrics/
+target/

@@ -1,10 +1,10 @@
 # Music Export Panel for Snowsky ECHO
 
-A local web panel on a Mac that shows the music library kept on a Synology NAS
-and copies the albums you pick onto the microSD card of a Snowsky ECHO player.
-No cloud, no account, no sync client: the Mac reads a manifest over SSH, the
-audio travels over the same SSH connection, and the card is finished in place so
-the player sees a sorted FAT directory, real covers and a ready library.
+A local web panel on a Mac that shows the music library kept on a Synology NAS,
+plays it, and copies the albums you pick onto the microSD card of a Snowsky ECHO
+player. No cloud, no account, no sync client: the Mac reads a manifest over SSH,
+the audio travels over the same SSH connection, and the card is finished in
+place so the player sees a sorted FAT directory, real covers and a ready library.
 
 ![The library, filtered to one artist](docs/screenshots/01-library.png)
 
@@ -22,13 +22,23 @@ at one machine, not for a network of users.
 - **Resizable columns** — drag the right edge of a header, double-click to reset.
   The widths are remembered per browser (`localStorage`), and the header labels
   stay exactly above their values while you drag.
+- **Panel and player** — `/panel` is the front door: browse the library in list
+  or cards, expand an album, play it, keep a queue across reloads, search tracks,
+  and open the lyrics stored in the file. A cue-sheet rip (one image plus a
+  `.cue`) is shown and played as its individual tracks without splitting the
+  image; the queue remembers the exact segment.
+- **Playlists** — user playlists live in `_Playlists` on the NAS, album rips keep
+  their own M3U beside the music, and each playlist has a card replica with the
+  same `#MXID`. Rename, reorder, compare NAS vs card, and carry cue windows with
+  `#GNARLYR-START` / `#GNARLYR-END`, which the ECHO firmware itself understands.
 - **Export as a job** — the selection is copied with a `tar` stream over SSH into
   `/Volumes/<card>`, then permissions are normalised, each album gets its FAT
   directory order fixed, macOS leftovers (`._*`, `.DS_Store`, `.Spotlight-V100`)
   are removed, and the player's own library is rebuilt. Stages, ETA, pause,
   cancel and a full log; a cancelled export removes the half-written album.
 - **What is already on the card** — the panel scans the card itself, compares it
-  with the library album by album (`same` / `differs` / `card-only`), and can
+  with the library album by album (`same` / `differs` / `card-only`), checks a
+  name/size/first-block content signature cached in `card-digests.json`, and can
   re-copy a selection from the NAS or delete it from the card. The scan goes as
   deep as the library goes and normalises Unicode, because macOS writes
   decomposed names to a FAT card while the NAS reports composed ones.
@@ -66,8 +76,13 @@ The card panel — what is on the card and how it differs from the library:
    parent folder for a disc folder (`…/2013 - Album/CD1`).
 2. **On the Mac** the panel fetches that manifest over SSH and caches it.
    Cover thumbnails are pulled per album, downscaled with `sips` and cached by
-   manifest generation, so a rebuild invalidates them.
-3. **Export** streams `tar` from the NAS into the card (`--no-xattrs`, so no
+   manifest generation, so a rebuild invalidates them. The player queue,
+   position and modes live in `.player-state.json`, so a reload or a second tab
+   sees the same state.
+3. **Cue images** are indexed by `nas/track_list.py` and `nas/cue_tracks.py`:
+   one audio file plus one cue becomes named tracks with `start`/`end`, and the
+   browser seeks inside the image. The manifest counts them as tracks too.
+4. **Export** streams `tar` from the NAS into the card (`--no-xattrs`, so no
    AppleDouble twins appear), then runs `chmod`, `fat-sorter.py` per album,
    `macos-volume-clean.py` over the volume, and `echo_sync.py` to rebuild
    `covers.bin`, `library.db` and the scan record on the player.
@@ -84,9 +99,11 @@ The card panel — what is on the card and how it differs from the library:
 
 ## Setup
 
-**1. The manifest on the NAS.** Copy `nas/manifest.py` and `nas/genre_map.py`
-into the directory the container mounts at `/config` (for a linuxserver/beets
-container that is `/volume1/docker/music-tools/beets/config`), then run:
+**1. The NAS helpers.** Copy everything in `nas/` — `manifest.py`,
+`track_list.py`, `cue_tracks.py`, `digest.py`, `genre_map.py`, `range_read.py`
+(and the optional `album-years.json`) — into the directory the container mounts
+at `/config` (for a linuxserver/beets container that is
+`/volume1/docker/music-tools/beets/config`), then run:
 
 ```sh
 ssh nas-root 'docker exec -u abc beets python3 /config/manifest.py'
@@ -163,6 +180,14 @@ it is left alone.
 | POST | `/api/card/refresh` | `{volume, paths}` → re-copy albums from the NAS |
 | POST | `/api/card/delete` | `{volume, paths}` → delete albums from the card |
 | GET | `/api/cover?path=…&size=96` | cover thumbnail, cached on disk |
+| GET | `/api/album/tracks?path=…` | tags and, for a cue image, virtual tracks |
+| GET | `/api/track/audio?path=…` | range-capable audio; ALAC/APE are transcoded once |
+| GET | `/api/track/lyrics?path=…` | the lyrics tag, cached for two minutes |
+| GET/PATCH | `/api/player/state` | queue, index, position, volume, modes |
+| POST | `/api/player/queue` | replace/append/jump/clear the queue |
+| GET | `/api/playlists` | every M3U under the music root, with `#MXID` |
+| GET/PUT/DELETE | `/api/playlists/<path>` | read, create/save, remove a playlist |
+| GET | `/api/playlists/<path>/compare` | three-way NAS / card / base compare |
 | POST | `/api/export` | `{volume, paths}` → `{job}` |
 | GET | `/api/job/<id>` | stage, bytes, queue, error code |
 | POST | `/api/job/<id>/pause` | `{paused}` — pause between albums |
@@ -176,14 +201,19 @@ title, a reason and a next step.
 ## Project layout
 
 ```
-app.py                  Flask app: manifest cache, covers, export and card jobs
-templates/index.html    page shell
+app.py                  Flask app: manifest, player, playlists, card and export jobs
+player.py               queue file format and the M3U writer
+player_state.py         server-side queue state, validation, atomic writes
+playlists.py            path-keyed playlist store and three-way merge
+templates/panel.html    the live panel
+static/panel.js|css     panel behaviour and styling (not generated)
+templates/index.html    the classic export page
 static/                 app.js and app.css, generated from the design source
 design/                 the Open Design prototype, acceptance notes, icon sources
-tools/build-template.py regenerates static/ and templates/ from design/
+tools/build-template.py regenerates the classic page from design/
 tools/genre_map.py      genre normalisation, shared with the NAS manifest
-nas/                    the scripts that run on the NAS
-tests/                  149 pytest checks
+nas/                    scripts that run inside the beets container
+tests/                  259 pytest checks
 docs/screenshots/       the images above
 ```
 
@@ -201,21 +231,25 @@ Edit `design/prototype-final.html`, not the generated files.
 .venv/bin/python -m pytest -q
 ```
 
-149 checks: tar stream parsing, stage timing, error classification, volume and
-free-space validation, copy with pause and cancel, removal of a half-written
-album, cover cache and resize, manifest caching, card scan and compare, the
-Unicode normalisation of card names, and the endpoints. Coverage of `app.py` is
-88 %.
+259 checks: tar stream parsing, stage timing, error classification, volume and
+free-space validation, copy with pause and cancel, restore of an old card copy
+on failure, cover cache and resize, manifest caching, card scan/compare and the
+content signature, the Unicode normalisation of card names, cue parsing and
+virtual tracks, playlist merge and cue windows, player state, and every
+endpoint. Coverage of `app.py` is above 88 %.
 
 ## Limits
 
 - **One machine, one user.** The panel has no authentication of its own. In my
   setup it is reachable only from the LAN through a DSM reverse proxy with Basic
   Auth; do not expose the port to the internet.
-- The list renders the first 600 albums after filtering; narrow the search for
-  more.
+- The library is paged in 60-album slices; narrow the search for long lists.
 - Export copies whole albums, there is no delta: re-exporting an album rewrites
-  it.
+  it. A failed refresh restores the previous card copy.
+- A cue window in an M3U needs the `#GNARLYR-START` directive; other players
+  ignore it and play the image from the beginning.
+- The card content signature reads the first 4 KiB of each file and caches it;
+  the first scan of a slow card takes minutes, later comparisons take seconds.
 - FAT sorting runs per album. A whole-card pass takes tens of minutes and is
   deliberately not part of the flow.
 - Hi-Res files are copied as they are: the player handles PCM up to 24/192 and

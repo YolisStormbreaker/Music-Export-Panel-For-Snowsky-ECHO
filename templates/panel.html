@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Музыка · NAS</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/panel.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none">
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5.1 3.3 12.7 8l-7.6 4.7V3.3Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><rect x="4.4" y="3.4" width="2.5" height="9.2" rx=".6" fill="currentColor" stroke="none"/><rect x="9.1" y="3.4" width="2.5" height="9.2" rx=".6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 16 16"><path d="M4.2 3.4v9.2"/><path d="M12.4 4.2 6 8l6.4 3.8V4.2Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-next" viewBox="0 0 16 16"><path d="M11.8 3.4v9.2"/><path d="M3.6 4.2 10 8l-6.4 3.8V4.2Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 16 16"><path d="M2.8 11.6h1.8c1 0 1.9-.5 2.5-1.3l3-4.6c.6-.8 1.5-1.3 2.5-1.3h2"/><path d="M11.4 2.5 13.6 4.4l-2.2 1.9"/><path d="M2.8 4.4h1.8c1 0 1.9.5 2.5 1.3l3 4.6c.6.8 1.5 1.3 2.5 1.3h2"/><path d="M11.4 9.4l2.2 1.9-2.2 1.9"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 16 16"><path d="M3.2 7.2V6a2 2 0 0 1 2-2h6.3"/><path d="M9.6 2.2 11.9 4 9.6 5.8"/><path d="M12.8 8.8V10a2 2 0 0 1-2 2H4.5"/><path d="M6.4 10.2 4.1 12l2.3 1.8"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 16 16"><path d="M3.2 6.2h2L8 3.5v9L5.2 9.8h-2z"/><path d="M10.2 6.1a2.7 2.7 0 0 1 0 3.8"/><path d="M11.9 4.4a5.2 5.2 0 0 1 0 7.2"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 16 16"><path d="M3.2 6.2h2L8 3.5v9L5.2 9.8h-2z"/><path d="M10.3 6 13.9 9.6"/><path d="M13.9 6 10.3 9.6"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 16 16"><path d="M2.6 4h8.2"/><path d="M2.6 8h8.2"/><path d="M2.6 12h5.6"/><path d="M12.6 6.6 14.4 8l-1.8 1.4V6.6Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-caret" viewBox="0 0 16 16"><path d="M6.2 4.2 11 8l-4.8 3.8V4.2Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.4v9.2"/><path d="M3.4 8h9.2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="M4.2 4.2 11.8 11.8"/><path d="M11.8 4.2 4.2 11.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 16 16"><path d="M4.6 3v10"/><path d="M2.4 10.8 4.6 13l2.2-2.2"/><path d="M11.4 13V3"/><path d="M9.2 5.2 11.4 3l2.2 2.2"/></symbol>
+  <symbol id="i-eject" viewBox="0 0 16 16"><path d="M3.6 10.4h8.8"/><path d="M8 2.8 12.6 9H3.4L8 2.8Z"/></symbol>
+  <symbol id="i-lyrics" viewBox="0 0 16 16"><path d="M3.2 3.6h9.6"/><path d="M3.2 7h9.6"/><path d="M3.2 10.4h6"/><path d="M11.4 10.4v3.4"/><path d="M11.4 13.8 13.6 12"/></symbol>
+  <symbol id="i-more" viewBox="0 0 16 16"><circle cx="8" cy="3.4" r="1.35" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.35" fill="currentColor" stroke="none"/><circle cx="8" cy="12.6" r="1.35" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 16 16"><path d="M8 2.6 14.1 13H1.9L8 2.6Z"/><path d="M8 6.2v3.5"/><path d="M8 11.5h.01" stroke-width="1.9"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <p class="overline">музыка · NAS</p>
+      <nav class="tabs" role="tablist" aria-label="Разделы">
+        <button class="tab is-on" type="button" role="tab" aria-selected="true" aria-controls="view-library" data-view="library">Библиотека</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="view-playlists" data-view="playlists">Плейлисты</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="view-card" data-view="card">Карта</button>
+      </nav>
+      <span class="count" id="lib-count">…</span>
+      <button class="icon-btn head-eject" type="button" id="head-eject" aria-label="Извлечь карту"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-eject"></use></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view" id="view-library" role="tabpanel" aria-label="Библиотека">
+    <div class="lib-bar">
+      <div class="search">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
+        <input class="q" id="q" type="search" placeholder="Исполнитель или альбом" aria-label="Поиск по библиотеке" autocomplete="off">
+        <button class="search-clear" type="button" id="search-clear" aria-label="Очистить поиск" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
+      </div>
+      <button class="f-toggle" type="button" id="f-toggle" aria-expanded="false" aria-controls="f-sheet">Фильтры</button>
+      <div class="f-sheet" id="f-sheet">
+      <select class="pick-select" id="f-fmt" aria-label="Формат">
+        <option value="">Все форматы</option>
+        <option value="lossless">Только lossless</option>
+        <option value="lossy">Только с потерями</option>
+        <option value="flac">FLAC</option>
+        <option value="mp3">MP3</option>
+      </select>
+      <select class="pick-select" id="f-sort" aria-label="Сортировка">
+        <option value="artist">По исполнителю</option>
+        <option value="year">По году</option>
+        <option value="size">По размеру</option>
+        <option value="tracks">По числу треков</option>
+        <option value="title">По названию</option>
+      </select>
+      <button class="icon-btn f-order" type="button" id="f-order" aria-label="По возрастанию" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sort"></use></svg></button>
+      <label class="chip"><input type="checkbox" id="f-cover">С обложкой</label>
+      <input class="year-input" id="f-year-from" type="number" inputmode="numeric" min="1900" max="2100" placeholder="от" aria-label="Год от">
+      <input class="year-input" id="f-year-to" type="number" inputmode="numeric" min="1900" max="2100" placeholder="до" aria-label="Год до">
+      <label class="chip"><input type="checkbox" id="f-dup">Дубликаты</label>
+      <select class="pick-select" id="f-group" aria-label="Группировка">
+        <option value="">Без группировки</option>
+        <option value="artist">По исполнителю</option>
+        <option value="letter">По букве</option>
+      </select>
+      </div>
+      <span class="f-count" id="f-count"></span>
+      <div class="seg" role="group" aria-label="Вид библиотеки">
+        <button class="seg-btn is-on" type="button" data-mode="list" aria-pressed="true">Список</button>
+        <button class="seg-btn" type="button" data-mode="cards" aria-pressed="false">Карточки</button>
+      </div>
+      <button class="btn-ghost ex-enter" type="button" id="ex-enter" aria-pressed="false">Экспорт</button>
+    </div>
+
+    <div class="f-backdrop" id="f-backdrop" hidden></div>
+    <div class="lib" id="lib">
+      <div class="lib-head">
+        <span>Альбом</span><span class="h-count">Треков</span><span class="h-fmt">Формат</span><span class="h-dur">Размер</span><span></span>
+      </div>
+      <div id="rows"><div class="skeleton-row">Читаю библиотеку…</div></div>
+    </div>
+    <div class="empty-row" id="f-empty" hidden>Ничего не найдено — измените запрос или фильтры</div>
+    <div class="cards" id="cards" role="list" aria-label="Альбомы библиотеки" hidden></div>
+    <div class="lib-more" id="lib-more" hidden></div>
+  </section>
+
+  <section class="view" id="view-card" role="tabpanel" aria-label="Карта" hidden>
+    <div class="lib-bar">
+      <span class="card-summary" id="card-summary">Читаю карту…</span>
+      <span class="card-note" id="card-note" role="status" aria-live="polite"></span>
+      <select class="pick-select" id="card-volume" aria-label="Карта"></select>
+      <button class="btn-ghost" type="button" id="card-refresh-all">Обновить отличающиеся</button>
+      <button class="btn-ghost" type="button" id="card-eject">Извлечь карту</button>
+    </div>
+    <div class="lib" id="card-lib">
+      <div class="lib-head"><span>Альбом</span><span class="h-count">На карте</span><span>Статус</span><span></span></div>
+      <div id="card-rows"><div class="skeleton-row">Читаю карту…</div></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-playlists" role="tabpanel" aria-label="Плейлисты" hidden>
+    <div class="pl-wrap">
+      <aside class="pl-side" aria-label="Список плейлистов">
+        <div class="pl-side-head">
+          <span class="pl-side-title">Плейлисты</span>
+          <button class="icon-btn pl-add" type="button" id="pl-add" aria-label="Создать плейлист"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button>
+        </div>
+        <ul class="pl-list" id="pl-list" role="list"></ul>
+        <button class="pl-save" type="button" id="pl-save" disabled title="Записать очередь в открытый плейлист">Сохранить очередь</button>
+      </aside>
+      <section class="pl-pane" id="pl-pane" aria-live="polite">
+        <div class="pl-placeholder" id="pl-placeholder">Выберите плейлист слева</div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<div class="album-view" id="album-view" hidden role="dialog" aria-modal="true" aria-label="Альбом">
+  <div class="av-inner">
+    <header class="av-head">
+      <button class="av-back" type="button" id="av-back" aria-label="Назад к библиотеке"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-prev"></use></svg>Назад</button>
+      <div class="av-id">
+        <span class="av-cover" id="av-cover" aria-hidden="true"><span class="av-letter">—</span></span>
+        <div class="av-text">
+          <h2 class="av-title" id="av-title">…</h2>
+          <p class="av-meta" id="av-meta"></p>
+        </div>
+      </div>
+      <div class="av-actions">
+        <button class="btn-play" type="button" id="av-play" disabled><svg class="icon icon--fill" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg>Играть</button>
+        <button class="btn-ghost" type="button" id="av-queue" disabled>В очередь</button>
+      </div>
+    </header>
+    <div class="av-tracks" id="av-tracks" data-tracks></div>
+  </div>
+</div>
+
+<div class="bar is-empty" id="bar" data-total="0" data-progress="0">
+  <div class="now">
+    <span class="cover" aria-hidden="true"><span class="cover-letter">—</span><img class="cover-art" alt=""></span>
+    <div class="title-block">
+      <div class="title-line"><span class="title">Ничего не играет</span></div>
+      <div class="sub"><span class="sub-text">Выберите трек в библиотеке</span><span class="sub-time" id="sub-time"></span></div>
+    </div>
+  </div>
+  <div class="transport">
+    <button class="icon-btn prev" type="button" data-role="prev" aria-label="Предыдущий трек" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-prev"></use></svg></button>
+    <button class="play-btn" type="button" data-role="play" aria-label="Воспроизвести" aria-pressed="false" disabled><svg class="icon icon--fill" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg></button>
+    <button class="icon-btn" type="button" data-role="next" aria-label="Следующий трек" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-next"></use></svg></button>
+  </div>
+  <div class="times times-cur" aria-hidden="true"><span class="cur js-elapsed">0:00</span></div>
+  <div class="times times-total" aria-hidden="true"><span class="tot">0:00</span></div>
+  <div class="spacer"></div>
+  <div class="bar-more" id="bar-more">
+  <div class="more-head"><span>Ещё</span><button class="icon-btn" type="button" id="more-close" aria-label="Закрыть"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button></div>
+  <div class="secondary">
+    <button class="icon-btn" type="button" data-role="shuffle" aria-label="Перемешать" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shuffle"></use></svg><span class="btn-label">Перемешать</span></button>
+    <button class="icon-btn" type="button" data-role="repeat" aria-label="Повтор выключен" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repeat"></use></svg><span class="btn-label">Повтор</span></button>
+  </div>
+  <div class="volume" data-role="volume">
+    <button class="icon-btn" type="button" data-role="mute" aria-label="Выключить звук" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-volume"></use></svg></button>
+    <input class="vol" type="range" min="0" max="100" value="72" aria-label="Громкость" style="--vol:72%">
+  </div>
+  <div class="rate-wrap">
+    <button class="rate-btn" type="button" id="rate-btn" aria-haspopup="true" aria-expanded="false" aria-label="Скорость воспроизведения">1.0×</button>
+    <div class="rate-pop" id="rate-pop" hidden>
+      <button type="button" data-rate="1" class="is-on">1.0×</button>
+      <button type="button" data-rate="1.25">1.25×</button>
+      <button type="button" data-rate="1.5">1.5×</button>
+      <button type="button" data-rate="2">2.0×</button>
+    </div>
+  </div>
+  <div class="more-speed" role="group" aria-label="Скорость воспроизведения">
+    <button class="speed-chip is-on" type="button" data-rate="1" aria-pressed="true">1.0×</button>
+    <button class="speed-chip" type="button" data-rate="1.25" aria-pressed="false">1.25×</button>
+    <button class="speed-chip" type="button" data-rate="1.5" aria-pressed="false">1.5×</button>
+    <button class="speed-chip" type="button" data-rate="2" aria-pressed="false">2.0×</button>
+  </div>
+  <button class="more-row" type="button" id="more-album">Перейти к альбому</button>
+  <button class="more-row" type="button" id="more-lyrics">Текст песни</button>
+  </div>
+  <button class="icon-btn lyrics-btn" type="button" id="lyrics-btn" aria-label="Текст песни"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lyrics"></use></svg></button>
+  <button class="icon-btn queue-btn" type="button" data-role="queue" aria-label="Очередь, 0 треков" aria-haspopup="dialog" aria-expanded="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-queue"></use></svg><span class="qbadge" aria-hidden="true">0</span></button>
+  <button class="icon-btn more-btn" type="button" id="more-btn" aria-label="Ещё" aria-expanded="false" aria-controls="bar-more"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-more"></use></svg></button>
+  <div class="queue-pop" role="dialog" aria-label="Очередь воспроизведения" data-open="false">
+    <div class="q-head">
+      <div class="q-head-l"><span class="q-h">Очередь</span><span class="q-total" id="q-total">0</span></div>
+      <button class="q-clear" type="button" id="q-clear">очистить</button>
+    </div>
+    <div class="q-now" id="q-now" hidden></div>
+    <ul class="q-list" id="q-list" aria-label="Следующие треки"></ul>
+  </div>
+  <div class="rail is-live has-handle" role="slider" tabindex="0" aria-label="Позиция воспроизведения" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" style="--p:0%">
+    <span class="rail-line"><span class="fill" style="width:0%"></span></span>
+    <span class="handle" aria-hidden="true"></span>
+    <span class="seek-tip" aria-hidden="true">0:00</span>
+  </div>
+</div>
+
+<div class="export-bar" id="export-bar" hidden>
+  <div class="ex-progress" id="ex-progress" role="status" aria-live="polite" hidden>
+    <span class="ex-stage" id="ex-stage"></span>
+    <span class="ex-track" id="ex-track" role="progressbar" aria-label="Прогресс экспорта"
+          aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="ex-fill" id="ex-fill"></span></span>
+    <span class="ex-detail" id="ex-detail"></span>
+    <button class="btn-ghost ex-cancel" type="button" id="ex-cancel">Отменить</button>
+  </div>
+  <div class="ex-controls">
+    <div class="ex-summary">
+      <span class="ex-count" id="ex-count">Ничего не выбрано</span>
+      <span class="ex-bytes" id="ex-bytes"></span>
+    </div>
+    <button class="btn-ghost" type="button" id="ex-all">Выбрать все</button>
+    <button class="btn-ghost" type="button" id="ex-none">Снять</button>
+    <select class="pick-select" id="ex-volume" aria-label="Куда экспортировать"></select>
+    <button class="btn-play" type="button" id="ex-go" disabled>Экспортировать</button>
+  </div>
+</div>
+
+<div class="modal" id="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="dg-title">
+  <div class="modal-card dialog-card">
+    <h2 class="modal-title" id="dg-title"></h2>
+    <p class="dg-body" id="dg-body"></p>
+    <input class="dg-input" id="dg-input" type="text" hidden aria-label="Значение">
+    <div class="modal-actions">
+      <button class="btn-ghost" type="button" id="dg-cancel">Отмена</button>
+      <button class="btn-play" type="button" id="dg-ok">ОК</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="lyrics-view" hidden role="dialog" aria-modal="true" aria-labelledby="ly-title">
+  <div class="modal-card lyrics-card">
+    <div class="lyrics-head">
+      <div><h2 class="modal-title" id="ly-title">Текст песни</h2><p class="cf-lead" id="ly-sub"></p></div>
+      <button class="icon-btn" type="button" id="ly-close" aria-label="Закрыть"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
+    </div>
+    <pre class="lyrics-body" id="ly-body"></pre>
+  </div>
+</div>
+
+<div class="modal" id="pl-compare" hidden role="dialog" aria-modal="true" aria-labelledby="pc-title">
+  <div class="modal-card">
+    <h2 class="modal-title" id="pc-title">Плейлист на NAS и на карте</h2>
+    <p class="cf-lead" id="pc-lead"></p>
+    <div class="pc-cols">
+      <div class="pc-col"><h3>NAS</h3><ol class="pc-list" id="pc-nas"></ol></div>
+      <div class="pc-col"><h3>Карта</h3><ol class="pc-list" id="pc-device"></ol></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-play" type="button" id="pc-take-nas">Взять с NAS</button>
+      <button class="btn-ghost" type="button" id="pc-take-device">Взять с карты</button>
+      <button class="btn-ghost" type="button" id="pc-close">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="conflict" hidden role="dialog" aria-modal="true" aria-labelledby="cf-title">
+  <div class="modal-card conflict-card">
+    <h2 class="modal-title" id="cf-title">Что уже есть на карте</h2>
+    <p class="cf-lead" id="cf-lead"></p>
+    <ul class="cf-list" id="cf-list"></ul>
+    <div class="modal-actions">
+      <button class="btn-play" type="button" id="cf-overwrite">Перезаписать и экспортировать</button>
+      <button class="btn-ghost" type="button" id="cf-skip">Пропустить эти</button>
+      <button class="btn-ghost" type="button" id="cf-cancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+<script src="/static/panel.js"></script>
+</body>
+</html>

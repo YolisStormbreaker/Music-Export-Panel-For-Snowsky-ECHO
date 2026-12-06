@@ -3,16 +3,28 @@
 import json
 import os
 import re
+import sqlite3
 import sys
 import time
 
+import cue_tracks
+import digest
+
 LIBRARY = "/music"
 OUT = "/config/manifest.json"
-SKIP_DIRS = {"@eaDir", "#recycle", "_Incoming", ".incomplete", ".git", "__pycache__"}
+SKIP_DIRS = {"@eaDir", "#recycle", "_Incoming", "_Playlists", ".incomplete", ".git", "__pycache__"}
 AUDIO_EXT = {".flac", ".mp3", ".wav", ".m4a", ".ape", ".aiff", ".aif", ".ogg", ".opus", ".dsf", ".dff"}
 LOSSLESS = {".flac", ".wav", ".aiff", ".aif", ".ape"}
 COVER_NAMES = ("cover.jpg", "front.jpg", "folder.jpg", "cover.png", "front.png", "folder.png")
 GAMES_FILE = "/config/ost-games.json"
+LIBRARY_DB = "/config/library.db"
+YEARS_FILE = "/config/album-years.json"
+
+# Hand-checked years for folders beets does not manage (the soundtrack tree).
+try:
+    YEAR_OVERRIDES = json.load(open(YEARS_FILE, encoding="utf-8"))
+except Exception:
+    YEAR_OVERRIDES = {}
 
 # Curated second level for soundtracks: franchise -> release folder -> game.
 # Written by tools/ost_map.py on the Mac; an entry may be empty, which simply
@@ -46,6 +58,39 @@ except Exception:
         return text
 
 
+def library_years():
+    """Folder -> year, straight from beets: the tags are not always readable.
+
+    Some files refuse to be parsed by mutagen (and so by probe), yet beets has
+    their year. Taking the most common year per folder keeps a stray track from
+    deciding the album's year.
+    """
+    try:
+        con = sqlite3.connect(LIBRARY_DB)
+        rows = con.execute("select path, year from items where year > 0").fetchall()
+        con.close()
+    except Exception:
+        return {}
+    counts = {}
+    for path, year in rows:
+        if isinstance(path, bytes):
+            path = path.decode("utf-8", "replace")
+        path = str(path)
+        # beets stores what was imported: relative to the music root in this
+        # library, absolute "/config/Music/..." in older rows
+        for prefix in ("/config/Music/", "/music/"):
+            if path.startswith(prefix):
+                path = path[len(prefix):]
+                break
+        if path.startswith("/"):
+            continue
+        folder = os.path.dirname(path)
+        counts.setdefault(folder, {})
+        counts[folder][int(year)] = counts[folder].get(int(year), 0) + 1
+    return {folder: max(years.items(), key=lambda kv: kv[1])[0]
+            for folder, years in counts.items()}
+
+
 def album_dirs():
     for root, dirs, files in os.walk(LIBRARY):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")]
@@ -70,7 +115,8 @@ def first_tag(tags, names):
 
 def probe(path):
     info = {"codec": os.path.splitext(path)[1].lower().lstrip("."),
-            "bitrate": None, "samplerate": None, "bits": None, "genre": "", "album": ""}
+            "bitrate": None, "samplerate": None, "bits": None, "genre": "", "album": "",
+            "year": 0}
     if MFile is None:
         return info
     try:
@@ -83,13 +129,30 @@ def probe(path):
         if f and getattr(f, "tags", None):
             info["genre"] = first_tag(f.tags, ("genre", "GENRE", "TCON"))
             info["album"] = first_tag(f.tags, ("album", "ALBUM", "TALB", "\xa9alb"))
+            info["year"] = tag_year(first_tag(
+                f.tags, ("date", "DATE", "year", "YEAR", "TDRC", "TYER",
+                         "\xa9day", "originaldate", "ORIGINALDATE")))
     except Exception:
         pass
     return info
 
 
+def tag_year(value):
+    """A plausible release year out of a date tag, or 0.
+
+    Tags carry "2017", "2017-08-01", sometimes "0000"; only a year that could
+    be real is taken, so a broken tag cannot poison the manifest.
+    """
+    m = re.search(r"(?<!\d)(19|20)\d{2}(?!\d)", str(value or ""))
+    if not m:
+        return 0
+    year = int(m.group(0))
+    return year if 1900 <= year <= 2100 else 0
+
+
 def main():
     albums = []
+    db_years = library_years()
     total_files = 0
     for root, audio, files in album_dirs():
         total_files += len(audio)
@@ -135,7 +198,15 @@ def main():
             # in a game folder, or share a leaf name
             ost_game = (OST_GAMES.get(parts[1]) or {}).get("/".join(parts[2:]), "")
         ost_depth = len(parts) if in_ost_tree else 0
+        # the database carries the year a human verified; the folder name and
+        # the tag are only fallbacks, and a folder year outside 1900..2100 is a
+        # numbering artefact ("0021 - Heat Waves"), not a year
+        if year and not (1900 <= year <= 2100):
+            year = None
+        year = db_years.get(rel) or YEAR_OVERRIDES.get(rel) or year
         first = probe(os.path.join(root, sorted(audio)[0]))
+        if not year and first.get("year"):
+            year = first["year"]
         # The tag travels with the files, the folder name does not: beets
         # re-laid a few albums from their tags, which left the path-keyed map
         # behind. Soundtracks are excluded - one tag covers a whole game tree.
@@ -153,13 +224,18 @@ def main():
         has_cover = bool(cover_file)
         exts = sorted({os.path.splitext(f)[1].lower() for f in audio})
         lossless = all(e in LOSSLESS for e in exts)
+        # one image plus a cue is a multi-track album; the player reads the cue,
+        # and the row must not claim the album has a single track
+        sheet = cue_tracks.find(root, audio)
         albums.append({
             "path": rel,
             "artist": artist,
             "album": album_name,
             "category": category,
             "year": year,
-            "tracks": len(audio),
+            "tracks": len(sheet["tracks"]) if sheet else len(audio),
+            "cue_file": sheet["cue"] if sheet else "",
+            "digest": digest.album_digest(root, audio),
             "size_bytes": size,
             "formats": exts,
             "lossless": lossless,

@@ -11,7 +11,7 @@ PORT="${EXPORT_UI_PORT:-8777}"
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 LOG="${TMPDIR:-/tmp}/music-export.log"
 PIDFILE="${TMPDIR:-/tmp}/music-export.pid"
-URL="http://127.0.0.1:$PORT/"
+URL="http://127.0.0.1:$PORT/panel"
 
 # Cover cache on the card: the player would otherwise spend tens of minutes
 # rendering 112 px covers itself. echo-sync does it with Lanczos scaling while
@@ -19,6 +19,17 @@ URL="http://127.0.0.1:$PORT/"
 # overridden; when the checkout is missing the panel simply skips the stage.
 ECHO_SYNC="${MUSIC_EXPORT_ECHO_SYNC:-$HOME/Developer/gnarlyr/firmware/tools/echo_sync.py}"
 ECHO_PYTHON="${MUSIC_EXPORT_ECHO_PYTHON:-$HOME/Developer/gnarlyr/.venv-tools/bin/python}"
+
+# Playlists live on the NAS and are written over ssh with the 1Password agent.
+# A panel started from the .app bundle inherits no shell environment, so the
+# socket has to be found here; ssh has no password fallback.
+OP_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+# The launchd agent socket a GUI app inherits does not hold the NAS key, so the
+# 1Password socket wins whenever it is there.
+if [ -S "$OP_SOCK" ]; then
+  SSH_AUTH_SOCK="$OP_SOCK"
+fi
+export SSH_AUTH_SOCK
 
 is_up() { curl -fsS -o /dev/null --max-time 2 "$URL" 2>/dev/null; }
 
@@ -41,6 +52,12 @@ wait_up() {
 }
 
 serve() {
+  # The app is the server; if one already answers, the app's only job is to
+  # show it. Dying with "address already in use" was the old behaviour.
+  if is_up; then
+    open "$URL"
+    return 0
+  fi
   ensure_venv || exit 1
   ( sleep 1; open "$URL" ) &
   cd "$DIR" || exit 1

@@ -7,13 +7,16 @@ see in the JSON, not how it is computed.
 import io
 import os
 import json
+import shlex
 import sys
 import time
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# absolute(), not resolve(): mutation workers run in a symlink overlay,
+# and resolve() would escape it and import the unmutated module
+sys.path.insert(0, str(Path(__file__).absolute().parents[1]))
 
 import app as panel  # noqa: E402
 
@@ -150,12 +153,9 @@ def test_export_builds_albums_from_the_manifest(monkeypatch, tmp_path):
     assert res.status_code == 200
     job_id = res.get_json()["job"]
     job = panel.JOBS[job_id]
-    assert job["total"] == 2
+    assert job["total"] == 1 and job["albums"][0]["path"] == "C/D"
     assert job["total_bytes"] == 400
-    assert [a["path"] for a in job["albums"]] == ["C/D", "Z/Unknown"]
-    # an unknown path still becomes an album, with the folder name as the title
-    assert job["albums"][1]["display_title"] == "Unknown"
-    assert job["albums"][1]["artist"] == "Z"
+    assert [a["path"] for a in job["albums"]] == ["C/D"]
 
 
 def test_export_requires_a_volume_and_paths():
@@ -217,7 +217,7 @@ def test_resolve_target_volume_refuses_when_space_is_short(monkeypatch, tmp_path
 
 def test_copy_selection_stops_on_cancel(monkeypatch, tmp_path):
     copied = []
-    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: copied.append(rel))
+    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: copied.append(rel) or True)
     panel.JOBS["c1"] = {"state": "running", "log": [], "cancel_requested": False}
     albums = [{"path": "A/1", "size_bytes": 1, "state": "pending"},
               {"path": "A/2", "size_bytes": 1, "state": "pending"}]
@@ -233,7 +233,7 @@ def test_copy_selection_stops_on_cancel(monkeypatch, tmp_path):
 
 
 def test_copy_selection_copies_everything_and_counts(monkeypatch, tmp_path):
-    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: None)
+    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: True)
     monkeypatch.setattr(panel, "wait_while_paused", lambda job: False)
     panel.JOBS["c2"] = {"state": "running", "log": [], "albums": []}
     albums = [{"path": "A/1", "size_bytes": 5, "state": "pending"},
@@ -394,8 +394,19 @@ def test_copy_album_raises_and_removes_a_partial_album(monkeypatch, tmp_path):
                         lambda rel, vol: (FakeProc(b"", stderr=b"tar: boom"), FakeProc(rc=2, stdin=FakeStdin())))
     with pytest.raises(RuntimeError):
         panel.copy_album("ca2", "A/B", vol)
-    assert not album.exists()
-    assert any("removed partial album" in line for line in panel.JOBS["ca2"]["log"])
+    # the old copy was moved aside before the stream and is put back
+    assert album.exists() and (album / "half.flac").exists()
+
+
+def test_copy_album_removes_partial_when_there_was_no_old_copy(monkeypatch, tmp_path):
+    vol = tmp_path / "card"
+    vol.mkdir()
+    panel.JOBS["ca3"] = {"state": "running", "log": [], "current": {"size_bytes": 10}, "albums": []}
+    monkeypatch.setattr(panel, "start_copy_processes",
+                        lambda rel, vol: (FakeProc(b"", stderr=b"tar: boom"), FakeProc(rc=2, stdin=FakeStdin())))
+    with pytest.raises(RuntimeError):
+        panel.copy_album("ca3", "A/B", vol)
+    assert not (vol / "A" / "B").exists()
 
 
 def test_progress_callback_updates_bytes_and_speed(monkeypatch):
@@ -456,9 +467,9 @@ def test_export_job_reports_done_with_the_counts(monkeypatch, tmp_path):
     panel.JOBS["ej1"] = {"state": "running", "log": [], "albums": []}
     albums = [{"path": "A/1", "size_bytes": 1, "state": "pending"}]
     monkeypatch.setattr(panel, "resolve_target_volume", lambda v, a: tmp_path)
-    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: None)
+    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: True)
     monkeypatch.setattr(panel, "wait_while_paused", lambda job: False)
-    monkeypatch.setattr(panel, "fix_card", lambda job, vol: None)
+    monkeypatch.setattr(panel, "fix_card", lambda job, vol: True)
     panel.export_job("ej1", str(tmp_path), albums)
     job = panel.JOBS["ej1"]
     assert job["state"] == "done" and job["copied"] == 1 and job["errors"] == 0
@@ -506,9 +517,8 @@ def test_build_albums_shape_and_fallbacks():
     albums = panel.build_albums(["A/B/", " X /Y "], manifest)
     assert albums[0] == {"path": "A/B", "artist": "A", "display_title": "B",
                          "tracks": 3, "size_bytes": 30, "state": "pending", "bytes_copied": 0}
-    # an unknown path keeps what the folder name says and nothing else
-    assert albums[1] == {"path": "X /Y", "artist": "X ", "display_title": "Y",
-                         "tracks": 0, "size_bytes": 0, "state": "pending", "bytes_copied": 0}
+    # an unknown path is dropped, not sent to tar
+    assert len(albums) == 1
 
 
 def test_stage_budget_without_history_scales_with_size(monkeypatch):
@@ -557,7 +567,7 @@ def test_copy_one_sets_the_current_item_and_the_counter(monkeypatch):
     panel.JOBS["co1"] = {"state": "running", "log": [], "copied": 0, "done_bytes": 0,
                          "albums": [{"path": "A/1", "size_bytes": 10, "state": "pending"}]}
     called = []
-    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: called.append(rel))
+    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: called.append(rel) or True)
     album = {"path": "A/1", "artist": "A", "display_title": "One", "tracks": 2,
              "size_bytes": 10, "state": "pending"}
     panel.copy_one("co1", 1, 1, album, Path("/Volumes/X"))
@@ -666,7 +676,7 @@ def test_progress_callback_speed_is_a_weighted_average(monkeypatch):
 
 def test_copy_one_logs_the_original_path(monkeypatch):
     panel.JOBS["co2"] = {"state": "running", "log": [], "albums": []}
-    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: None)
+    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: True)
     album = {"path": "/A/1/", "artist": "A", "display_title": "One", "tracks": 1,
              "size_bytes": 1, "state": "pending"}
     panel.copy_one("co2", 3, 7, album, Path("/Volumes/X"))
@@ -731,8 +741,9 @@ def test_compare_card_marks_same_differs_and_card_only(tmp_path, monkeypatch):
     assert body["totals"] == {"all": 3, "same": 1, "differs": 1, "card_only": 1}
 
 
-def test_delete_endpoint_starts_a_job_and_the_job_removes_the_folder(tmp_path):
+def test_delete_endpoint_starts_a_job_and_the_job_removes_the_folder(tmp_path, monkeypatch):
     folder = _album(tmp_path, "A/Gone")
+    monkeypatch.setattr(panel, "volumes", lambda: [{"path": str(tmp_path), "role": "card"}])
     body = panel.app.test_client().post(
         "/api/card/delete", json={"volume": str(tmp_path), "paths": ["A/Gone"]}).get_json()
     assert body["job"] and body["covers_stale"] is True
@@ -744,7 +755,21 @@ def test_delete_endpoint_starts_a_job_and_the_job_removes_the_folder(tmp_path):
     assert panel.JOBS[body["job"]]["state"] == "done"
 
 
-def test_delete_endpoint_refuses_traversal_only(tmp_path):
+def test_card_endpoint_refuses_a_volume_that_is_not_mounted_media(tmp_path):
+    response = panel.app.test_client().post(
+        "/api/card/delete", json={"volume": str(tmp_path), "paths": ["A/B"]})
+    assert response.status_code == 404
+
+
+def test_export_refuses_paths_outside_the_manifest(monkeypatch):
+    monkeypatch.setattr(panel, "load_manifest", lambda refresh=False: {"albums": []})
+    response = panel.app.test_client().post(
+        "/api/export", json={"volume": "/Volumes/ECHO", "paths": ["../outside"]})
+    assert response.status_code == 400
+
+
+def test_delete_endpoint_refuses_traversal_only(tmp_path, monkeypatch):
+    monkeypatch.setattr(panel, "volumes", lambda: [{"path": str(tmp_path), "role": "card"}])
     body = panel.app.test_client().post(
         "/api/card/delete", json={"volume": str(tmp_path), "paths": ["../outside"]})
     assert body.status_code == 400
@@ -760,6 +785,7 @@ def test_refresh_job_replaces_the_folder_with_the_nas_copy(tmp_path, monkeypatch
         return True, ""
 
     monkeypatch.setattr(panel, "stream_album", fake_stream)
+    monkeypatch.setattr(panel, "volumes", lambda: [{"path": str(tmp_path), "role": "card"}])
     body = panel.app.test_client().post(
         "/api/card/refresh", json={"volume": str(tmp_path), "paths": ["A/Album"]}).get_json()
     for _ in range(50):
@@ -842,6 +868,19 @@ def test_delete_does_not_run_the_finishers(tmp_path, monkeypatch):
 
 
 # ---------- edges of the card code ----------
+
+
+
+def test_eject_other_volume_does_not_touch_the_player():
+    items = [
+        {"path": "/Volumes/FineStuff", "role": "card"},
+        {"path": "/Volumes/Gnarlyr", "role": "internal"},
+        {"path": "/Volumes/OtherUSB", "role": "card"},
+    ]
+    player = {"present": True, "card": "/Volumes/FineStuff", "internal": "/Volumes/Gnarlyr"}
+    assert panel.eject_targets(items, player, "/Volumes/OtherUSB") == ["/Volumes/OtherUSB"]
+
+
 def test_volume_root_rejects_a_missing_path(tmp_path):
     assert panel.volume_root("") is None
     assert panel.volume_root(str(tmp_path / "nope")) is None
@@ -894,7 +933,7 @@ def test_run_card_job_stops_when_cancelled(tmp_path):
     panel.run_card_job("can1", "delete", tmp_path, [{"path": "A/Album", "size_bytes": 1,
                                                      "state": "pending"}])
     assert (tmp_path / "A/Album").exists()          # untouched
-    assert panel.JOBS["can1"]["state"] == "done"
+    assert panel.JOBS["can1"]["state"] == "cancelled"
 
 
 def test_finish_card_copy_logs_a_failing_tool(tmp_path, monkeypatch):
@@ -971,3 +1010,1000 @@ def test_refresh_rebuilds_the_cover_cache(tmp_path, monkeypatch):
                        [{"path": "A/Album", "size_bytes": 1, "state": "pending"}])
     assert called == [tmp_path]
     assert panel.JOBS["cov1"]["state"] == "done"
+
+
+# ---------- player: ranges, transcoding, m3u ----------
+def test_parse_range_forms():
+    from player import parse_range
+    assert parse_range(None, 100) is None
+    assert parse_range("bytes=0-9", 100) == (0, 9)
+    assert parse_range("bytes=90-", 100) == (90, 99)
+    assert parse_range("bytes=-10", 100) == (90, 99)
+    assert parse_range("bytes=0-999", 100) == (0, 99)
+    assert parse_range("nonsense", 100) is None
+    with pytest.raises(ValueError):
+        parse_range("bytes=100-", 100)
+
+
+def test_transcode_choice_follows_the_codec_not_the_suffix():
+    from player import content_type, needs_transcode
+    assert content_type("a.flac") == "audio/flac"
+    assert content_type("a.m4a", "alac") == "audio/mp4"
+    assert content_type("a.weird") == "application/octet-stream"
+    assert needs_transcode("a.m4a", "alac") is True
+    assert needs_transcode("a.m4a", "aac") is False
+    assert needs_transcode("a.ape", "ape") is True
+    assert needs_transcode("a.flac", "flac") is False
+
+
+def test_m3u_keeps_identity_order_and_durations():
+    from player import m3u
+    text = m3u([{"path": "A/B/01.flac", "duration": 61.4, "artist": "A", "title": "T"},
+                {"path": "A/B/02.flac", "duration": 2, "artist": "", "title": ""}],
+               "Wavelengths", "abc-123")
+    assert text.splitlines() == [
+        "#EXTM3U",
+        "#MXID:abc-123",
+        "#PLAYLIST:Wavelengths",
+        "#EXTINF:61,A - T",
+        "A/B/01.flac",
+        "#EXTINF:2,02",
+        "A/B/02.flac",
+    ]
+
+
+def test_safe_name_strips_what_a_file_name_cannot_hold():
+    from player import safe_name
+    assert safe_name("a/b:c*d?") == "a b c d"
+    assert safe_name("   ") == "Playlist"
+
+
+def test_album_tracks_endpoint_refuses_unknown_albums(monkeypatch):
+    monkeypatch.setattr(panel, "load_manifest", lambda: {"albums": [{"path": "A/B"}]})
+    body = panel.app.test_client().get("/api/album/tracks?path=../../etc").get_json()
+    assert body == {"error": "unknown album"}
+
+
+def test_album_tracks_endpoint_returns_the_list(monkeypatch):
+    monkeypatch.setattr(panel, "load_manifest", lambda: {"albums": [{"path": "A/B"}]})
+    monkeypatch.setattr(panel, "fetch_tracks", lambda rel: {"path": rel, "tracks": [{"file": "01.flac"}]})
+    body = panel.app.test_client().get("/api/album/tracks?path=A/B").get_json()
+    assert body["tracks"] == [{"file": "01.flac"}]
+
+
+def test_track_audio_refuses_a_foreign_folder(monkeypatch):
+    monkeypatch.setattr(panel, "load_manifest", lambda: {"albums": [{"path": "A/B"}]})
+    response = panel.app.test_client().get("/api/track/audio?path=../evil/x.mp3")
+    assert response.status_code == 404
+
+
+def test_fetch_tracks_asks_the_nas_once(monkeypatch):
+    calls = []
+
+    class Result:
+        returncode = 0
+        stdout = '{"path": "A/B", "tracks": []}'
+        stderr = ""
+
+    monkeypatch.setattr(panel, "run", lambda cmd, **kwargs: calls.append(cmd) or Result())
+    panel._tracks_cache.clear()
+    panel.fetch_tracks("A/B")
+    panel.fetch_tracks("A/B")
+    assert len(calls) == 1
+    assert "track_list.py" in calls[0][-1]
+
+
+# ---------- player state: the queue survives a reload ----------
+def test_state_defaults_when_the_file_is_missing(tmp_path):
+    from player_state import PlayerStore
+    # the literal default, not empty_state(): comparing the function to itself
+    # keeps passing when the default drifts
+    assert PlayerStore(tmp_path / "state.json").load() == {
+        "queue": [], "index": -1, "position": 0.0, "volume": 0.72,
+        "muted": False, "repeat": "off", "shuffle": False, "updated_at": 0,
+    }
+
+
+def test_state_survives_a_corrupt_file(tmp_path):
+    from player_state import PlayerStore
+    path = tmp_path / "state.json"
+    path.write_text("{not json", encoding="utf-8")
+    assert PlayerStore(path).load()["queue"] == []
+
+
+def test_patch_merges_over_the_stored_state(tmp_path):
+    from player_state import PlayerStore
+    store = PlayerStore(tmp_path / "state.json")
+    store.patch({"queue": [{"path": "A/B/01.flac", "title": "One"}], "index": 0})
+    state = store.patch({"position": 42.5, "volume": 0.4})
+    assert state["queue"][0]["path"] == "A/B/01.flac"
+    assert state["position"] == 42.5
+    assert state["volume"] == 0.4
+    assert state["index"] == 0
+
+
+def test_normalize_rejects_what_the_player_cannot_use():
+    from player_state import normalize
+    state = normalize({
+        "queue": [{"path": "A/B/01.flac"}, {"title": "no path"}, "junk", {"path": "  "}],
+        "index": 7,
+        "volume": 4,
+        "repeat": "sometimes",
+        "position": -5,
+        "shuffle": 1,
+    })
+    assert [item["path"] for item in state["queue"]] == ["A/B/01.flac"]
+    assert state["index"] == -1          # out of range after pruning
+    assert state["volume"] == 1.0        # clamped
+    assert state["repeat"] == "off"      # unknown mode ignored
+    assert state["position"] == 0.0
+    assert state["shuffle"] is False    # 1 is not a boolean; ignored, not coerced
+
+
+def test_state_file_is_written_whole(tmp_path):
+    from player_state import PlayerStore
+    path = tmp_path / "state.json"
+    store = PlayerStore(path)
+    store.patch({"queue": [{"path": "A/B/01.flac"}], "index": 0})
+    assert path.exists()
+    assert not (tmp_path / "state.json.part").exists()
+    assert json.loads(path.read_text(encoding="utf-8"))["queue"][0]["path"] == "A/B/01.flac"
+
+
+def test_state_endpoint_returns_the_queue(monkeypatch):
+    monkeypatch.setattr(panel, "PLAYER", type("S", (), {"load": lambda self: {"queue": [], "index": -1}})())
+    body = panel.app.test_client().get("/api/player/state").get_json()
+    assert body == {"queue": [], "index": -1}
+
+
+def test_state_patch_refuses_a_non_object(monkeypatch):
+    client = panel.app.test_client()
+    response = client.patch("/api/player/state", json=["nope"])
+    assert response.status_code == 400
+
+
+def test_queue_replace_keeps_only_library_tracks(monkeypatch, tmp_path):
+    from player_state import PlayerStore
+    store = PlayerStore(tmp_path / "state.json")
+    monkeypatch.setattr(panel, "PLAYER", store)
+    monkeypatch.setattr(panel, "album_paths", lambda: {"A/B"})
+    client = panel.app.test_client()
+    response = client.post("/api/player/queue", json={
+        "action": "replace",
+        "tracks": [{"path": "A/B/01.flac", "duration": 3}, {"path": "../evil.mp3"}],
+    })
+    body = response.get_json()
+    assert response.status_code == 200
+    assert [item["path"] for item in body["queue"]] == ["A/B/01.flac"]
+    assert body["index"] == 0
+
+
+def test_queue_append_keeps_the_current_track(monkeypatch, tmp_path):
+    from player_state import PlayerStore
+    store = PlayerStore(tmp_path / "state.json")
+    store.patch({"queue": [{"path": "A/B/01.flac"}], "index": 0, "position": 61})
+    monkeypatch.setattr(panel, "PLAYER", store)
+    monkeypatch.setattr(panel, "album_paths", lambda: {"A/B"})
+    body = panel.app.test_client().post("/api/player/queue", json={
+        "action": "append", "tracks": [{"path": "A/B/02.flac"}],
+    }).get_json()
+    assert [item["path"] for item in body["queue"]] == ["A/B/01.flac", "A/B/02.flac"]
+    assert body["index"] == 0
+    assert body["position"] == 61
+
+
+def test_queue_clear_empties_everything(monkeypatch, tmp_path):
+    from player_state import PlayerStore
+    store = PlayerStore(tmp_path / "state.json")
+    store.patch({"queue": [{"path": "A/B/01.flac"}], "index": 0, "position": 30})
+    monkeypatch.setattr(panel, "PLAYER", store)
+    body = panel.app.test_client().post("/api/player/queue", json={"action": "clear"}).get_json()
+    assert body["queue"] == []
+    assert body["index"] == -1
+    assert body["position"] == 0.0
+
+
+# ---------- playlists on the NAS: identity and conflicts ----------
+def test_entries_hash_follows_order():
+    from playlists import entries_hash
+    a = [{"path": "A/1.flac"}, {"path": "A/2.flac"}]
+    b = [{"path": "A/2.flac"}, {"path": "A/1.flac"}]
+    assert entries_hash(a) == entries_hash(a)
+    assert entries_hash(a) != entries_hash(b)
+
+
+def test_parse_m3u_skips_comments_and_blank_lines():
+    from playlists import parse_m3u, read_identity
+    text = "#EXTM3U\n#MXID:abc\n#PLAYLIST:Wave\n#EXTINF:61,A - T\nA/B/01.flac\n\n/B/C/02.flac\n"
+    assert parse_m3u(text) == ["A/B/01.flac", "B/C/02.flac"]
+    assert read_identity(text) == "abc"
+
+
+def test_read_identity_is_none_without_the_line():
+    from playlists import read_identity
+    assert read_identity("#EXTM3U\nA/1.flac\n") is None
+    assert read_identity("") is None
+
+
+def test_merge_detects_which_side_changed():
+    from playlists import entries_hash, merge
+    base = [{"path": "A/1.flac"}, {"path": "A/2.flac"}]
+    nas_same = list(base)
+    device_other = base + [{"path": "A/3.flac"}]
+
+    assert merge(base, base, base)["state"] == "same"
+    assert merge(base, nas_same, base)["state"] == "same"
+    nas_edit = [{"path": "A/2.flac"}, {"path": "A/1.flac"}]
+    assert merge(base, nas_edit, base)["state"] == "nas"
+    assert merge(base, base, device_other)["state"] == "device"
+
+
+def test_merge_conflict_suggests_nas_order_then_device_extras():
+    from playlists import merge
+    base = [{"path": "A/1.flac"}, {"path": "A/2.flac"}]
+    nas = [{"path": "A/1.flac"}, {"path": "A/3.flac"}]
+    device = [{"path": "A/2.flac"}, {"path": "A/4.flac"}]
+    result = merge(base, nas, device)
+    assert result["state"] == "conflict"
+    assert result["nas_changed"] and result["device_changed"]
+    assert [e["path"] for e in result["merged"]] == ["A/1.flac", "A/3.flac", "A/2.flac", "A/4.flac"]
+
+
+def test_merge_without_a_base_reports_the_first_sync_as_conflict_only_if_sides_differ():
+    from playlists import merge
+    nas = [{"path": "A/1.flac"}]
+    device = [{"path": "A/1.flac"}]
+    assert merge([], nas, device)["state"] == "same"
+    assert merge([], nas, [{"path": "A/2.flac"}])["state"] == "conflict"
+
+
+def test_index_round_trip_keeps_the_base():
+    from playlists import dump_index, index_entry, parse_index
+    snap = index_entry("uuid-1", "Wave", [{"path": "A/1.flac"}], 1000)
+    parsed = parse_index(dump_index({"uuid-1": snap}))
+    assert parsed["uuid-1"]["name"] == "Wave"
+    assert parsed["uuid-1"]["hash"] == snap["hash"]
+    assert parsed["uuid-1"]["synced_at"] == 1000
+
+
+def test_broken_index_is_treated_as_no_base():
+    from playlists import parse_index
+    assert parse_index("{oops") == {}
+    assert parse_index('{"playlists": "nope"}') == {}
+
+
+class _FakeSSH:
+    """Stands in for ssh: keeps files in a dict, understands the four commands."""
+
+    def __init__(self):
+        self.files = {}
+        self.commands = []
+        self.stdin = []
+
+    def __call__(self, command, stdin_text=None):
+        self.commands.append(command)
+        self.stdin.append(stdin_text)
+        if command.startswith("find "):
+            root = shlex.split(command)[1]
+            found = sorted(path for path in self.files
+                           if path.startswith(root + "/")
+                           and path.lower().endswith((".m3u", ".m3u8")))
+            return 0, "\n".join(found), ""
+        if command.startswith("cat ") and "cat >" not in command:
+            path = shlex.split(command)[1]          # the store quotes its paths
+            if path in self.files:
+                return 0, self.files[path], ""
+            return 1, "", "missing"
+        if "cat >" in command:
+            path = shlex.split(command.split("cat > ", 1)[1])[0]
+            self.files[path] = stdin_text or ""
+            return 0, "", ""
+        if command.startswith("rm -f "):
+            self.files.pop(shlex.split(command)[2], None)
+            return 0, "", ""
+        if command.startswith("mkdir -p "):
+            return 0, "", ""
+        return 1, "", "unknown command"
+
+
+def test_store_writes_reads_and_lists():
+    from playlists import PlaylistStore
+    ssh = _FakeSSH()
+    store = PlaylistStore(ssh, "/music", "/music/_Playlists")
+    assert store.list_files() == []
+    key = "_Playlists/Wave.m3u"
+    assert store.write(key, "#EXTM3U\nA/1.flac\n") is True
+    assert store.list_files() == [key]
+    assert store.read(key) == "#EXTM3U\nA/1.flac\n"
+    assert store.read("_Playlists/Missing.m3u") is None
+    assert store.remove(key) is True
+    assert store.list_files() == []
+
+
+def test_store_keeps_the_index_beside_the_playlists():
+    from playlists import PlaylistStore, index_entry
+    ssh = _FakeSSH()
+    store = PlaylistStore(ssh, "/music", "/music/_Playlists")
+    assert store.write_index({"id1": index_entry("id1", "Wave", [{"path": "A/1.flac"}], 5)}) is True
+    assert store.read_index()["id1"]["name"] == "Wave"
+
+
+# ---------- ub-mode: one writer, one decision ----------
+def test_store_mutate_applies_under_one_lock(tmp_path):
+    """Twenty writers must not lose each other's appends."""
+    import threading
+    from player_state import PlayerStore
+    store = PlayerStore(tmp_path / "state.json")
+    store.patch({"queue": []})
+
+    def add(index):
+        store.mutate(lambda state: state["queue"].append({"path": "A/%02d.flac" % index}))
+
+    threads = [threading.Thread(target=add, args=(i,)) for i in range(20)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert len(store.load()["queue"]) == 20
+
+
+def test_store_pipes_the_playlist_body_through_stdin():
+    """The M3U is data, never part of the shell command."""
+    from playlists import PlaylistStore
+    ssh = _FakeSSH()
+    store = PlaylistStore(ssh, "/music", "/music/_Playlists")
+    body = "#EXTM3U\n#EXTINF:61,A - it's a 'quote'\nA/1.flac\n"
+    store.write("_Playlists/Wave.m3u", body)
+    assert ssh.stdin[-1] == body
+    assert "quote" not in ssh.commands[-1]
+
+
+def test_mutate_cannot_persist_an_illegal_state(tmp_path):
+    """A mistaken mutation is rejected by the same validation as a client."""
+    from player_state import PlayerStore
+    store = PlayerStore(tmp_path / "state.json")
+    store.patch({"queue": [{"path": "A/1.flac"}], "index": 0})
+
+    def wreck(state):
+        state["queue"] = "not a list"
+        state["volume"] = 42
+
+    with pytest.raises(ValueError):
+        store.mutate(wreck)
+    # nothing was written: the stored queue is exactly as it was
+    assert [entry["path"] for entry in store.load()["queue"]] == ["A/1.flac"]
+    assert store.load()["volume"] == 0.72
+
+
+def test_every_normalized_state_passes_the_write_gate():
+    from player_state import empty_state, normalize, validate
+    cases = [
+        {},
+        {"queue": [{"path": "A/1.flac"}], "index": 0},
+        {"queue": [], "index": -1},
+        {"repeat": "one", "shuffle": True, "volume": 2},
+    ]
+    for case in cases:
+        validate(normalize(case, empty_state()))
+        validate(normalize(case))
+
+
+# ---------- ub-mode: pin the branches before splitting them ----------
+def test_validate_refuses_each_illegal_field():
+    import pytest as _pytest
+    from player_state import empty_state, validate
+    good = empty_state()
+    bad = [
+        ("not a dict", "state must be an object"),
+        (dict(good, queue="x"), "queue must be a list"),
+        (dict(good, queue=[{"title": "no path"}]), "every queue entry needs a path"),
+        (dict(good, index="0"), "index must be an integer"),
+        (dict(good, index=3), "index outside the queue"),
+        (dict(good, position=-1), "position must be a number >= 0"),
+        (dict(good, volume=2), "volume must be within 0..1"),
+        (dict(good, repeat="sometimes"), "unknown repeat mode"),
+        (dict(good, shuffle="yes"), "shuffle must be a boolean"),
+        (dict(good, muted=None), "muted must be a boolean"),
+    ]
+    for state, message in bad:
+        with _pytest.raises(ValueError, match=message):
+            validate(state)
+
+
+def test_normalize_keeps_what_it_cannot_understand():
+    from player_state import empty_state, normalize
+    base = dict(empty_state(), queue=[{"path": "A/1.flac"}], index=0, volume=0.5)
+    kept = normalize({"volume": "loud", "repeat": "sometimes", "shuffle": "no"}, base)
+    assert kept["volume"] == 0.5
+    assert kept["repeat"] == "off"
+    assert kept["shuffle"] is False
+    assert [entry["path"] for entry in kept["queue"]] == ["A/1.flac"]
+
+
+def test_merge_verdict_for_each_pair_of_changes():
+    from playlists import merge
+    base = [{"path": "A/1.flac"}]
+    other = [{"path": "A/2.flac"}]
+    assert merge(base, base, base)["state"] == "same"
+    assert merge(base, other, base)["state"] == "nas"
+    assert merge(base, base, other)["state"] == "device"
+    assert merge(base, other, [{"path": "A/3.flac"}])["state"] == "conflict"
+
+
+def test_transcode_cache_reuses_a_converted_file(tmp_path):
+    from player import TranscodeCache
+    cache = TranscodeCache(tmp_path, "/music", "nas-root", lambda path: path)
+    out = cache.path("A/B/01.m4a", 1234)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(b"fLaC")
+    assert cache.ensure("A/B/01.m4a", 1234) == out
+
+
+def test_transcode_cache_writes_the_converted_file(tmp_path, monkeypatch):
+    import player as player_module
+    from player import TranscodeCache
+
+    class Proc:
+        def __init__(self, argv, **kwargs):
+            self.argv = argv
+            self.returncode = 0
+            self.stdout = None
+
+        def wait(self):
+            if self.argv[0] == "ffmpeg":
+                open(self.argv[-1], "wb").write(b"fLaC")
+            return self.returncode
+
+    monkeypatch.setattr(player_module.subprocess, "Popen", Proc)
+    cache = TranscodeCache(tmp_path, "/music", "nas", lambda path: path)
+    out = cache.ensure("A/B/01.m4a", 10)
+    assert out is not None and out.read_bytes() == b"fLaC"
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_transcode_cache_returns_none_when_ffmpeg_fails(tmp_path, monkeypatch):
+    import player as player_module
+    from player import TranscodeCache
+
+    class Proc:
+        def __init__(self, argv, **kwargs):
+            self.argv = argv
+            self.returncode = 1 if argv[0] == "ffmpeg" else 0
+            self.stdout = None
+
+        def wait(self):
+            return self.returncode
+
+    monkeypatch.setattr(player_module.subprocess, "Popen", Proc)
+    cache = TranscodeCache(tmp_path, "/music", "nas", lambda path: path)
+    assert cache.ensure("A/B/01.ape", 10) is None
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_normalize_turns_a_broken_index_into_minus_one():
+    from player_state import normalize
+    for broken in ("abc", None, [], 3.5):
+        state = normalize({"index": broken, "queue": [{"path": "A/1.flac"}]})
+        assert state["index"] == -1, broken
+
+
+# ---------- ub-mode: kill the mutation survivors ----------
+def test_track_drops_non_string_and_empty_metadata():
+    from player_state import normalize
+    entry = normalize({"queue": [{"path": "A/1.flac", "title": 5, "artist": "",
+                                 "album": "X"}]})["queue"][0]
+    assert "title" not in entry and "artist" not in entry
+    assert entry["album"] == "X"
+
+
+def test_index_equal_to_the_queue_length_is_outside():
+    import pytest as _pytest
+    from player_state import empty_state, normalize, validate
+    assert normalize({"index": 1, "queue": [{"path": "A/1.flac"}]})["index"] == -1
+    with _pytest.raises(ValueError, match="outside the queue"):
+        validate(dict(empty_state(), queue=[{"path": "A/1.flac"}], index=1))
+
+
+def test_an_empty_path_is_refused():
+    import pytest as _pytest
+    from player_state import empty_state, validate
+    with _pytest.raises(ValueError, match="needs a path"):
+        validate(dict(empty_state(), queue=[{"path": ""}]))
+
+
+def test_volume_bounds_are_inclusive_and_the_type_is_checked():
+    import pytest as _pytest
+    from player_state import empty_state, validate
+    validate(dict(empty_state(), volume=1))
+    validate(dict(empty_state(), volume=0))
+    with _pytest.raises(ValueError, match="volume"):
+        validate(dict(empty_state(), volume="x"))
+
+
+def test_patch_stamps_the_time_in_milliseconds(tmp_path):
+    from player_state import PlayerStore
+    started = int(time.time() * 1000) - 5000
+    state = PlayerStore(tmp_path / "state.json").patch({"volume": 0.3})
+    assert state["updated_at"] > started
+
+
+def test_state_file_keeps_cyrillic_readable(tmp_path):
+    from player_state import PlayerStore
+    path = tmp_path / "state.json"
+    PlayerStore(path).patch({"queue": [{"path": "Кино/01.flac", "title": "Группа крови"}]})
+    assert "Группа крови" in path.read_text(encoding="utf-8")
+
+
+def test_parse_index_ignores_junk_entries():
+    from playlists import parse_index
+    parsed = parse_index('{"playlists": [1, "junk", {"id": "x", "name": "Wave"}]}')
+    assert list(parsed) == ["x"]
+
+
+def test_index_keeps_its_version_and_readable_names():
+    import json as _json
+    from playlists import dump_index, index_entry
+    text = dump_index({"a": index_entry("a", "Проверка", [], 1)})
+    assert _json.loads(text)["version"] == 1
+    assert "Проверка" in text
+
+
+# ---------- ub-mode: the range and cache edges a request can actually hit ----------
+def test_range_suffix_boundaries():
+    from player import parse_range
+    assert parse_range("bytes=-1", 100) == (99, 99)
+    assert parse_range("bytes=-500", 100) == (0, 99)   # longer than the file
+    with pytest.raises(ValueError):
+        parse_range("bytes=-0", 100)
+
+
+def test_range_absolute_boundaries():
+    from player import parse_range
+    assert parse_range("bytes=5-5", 100) == (5, 5)     # a one-byte range is legal
+    with pytest.raises(ValueError, match="start beyond end"):
+        parse_range("bytes=100-", 100)
+
+
+def test_content_type_reads_the_last_suffix():
+    from player import content_type
+    assert content_type("album.track.01.flac") == "audio/flac"
+
+
+def test_transcode_prefers_a_known_codec_over_the_suffix():
+    from player import needs_transcode
+    assert needs_transcode("a.ape", "pcm") is False
+    assert needs_transcode("a.ape", "ape") is True
+
+
+def test_a_failed_ffmpeg_is_not_success_even_if_a_file_appears(tmp_path, monkeypatch):
+    import player as player_module
+    from player import TranscodeCache
+
+    class Proc:
+        def __init__(self, argv, **kwargs):
+            self.argv = argv
+            self.returncode = 1 if argv[0] == "ffmpeg" else 0
+            self.stdout = None
+
+        def wait(self):
+            if self.argv[0] == "ffmpeg":
+                open(self.argv[-1], "wb").write(b"half")
+            return self.returncode
+
+    monkeypatch.setattr(player_module.subprocess, "Popen", Proc)
+    cache = TranscodeCache(tmp_path, "/music", "nas", lambda path: path)
+    assert cache.ensure("A/B/01.ape", 10) is None
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_an_empty_cache_file_is_not_ready(tmp_path, monkeypatch):
+    import player as player_module
+    from player import TranscodeCache
+
+    class Proc:
+        def __init__(self, argv, **kwargs):
+            self.argv = argv
+            self.returncode = 0
+            self.stdout = None
+
+        def wait(self):
+            if self.argv[0] == "ffmpeg":
+                open(self.argv[-1], "wb").write(b"fLaC")
+            return self.returncode
+
+    monkeypatch.setattr(player_module.subprocess, "Popen", Proc)
+    cache = TranscodeCache(tmp_path, "/music", "nas", lambda path: path)
+    cache.path("A/B/01.m4a", 10).write_bytes(b"")      # a crashed earlier run
+    out = cache.ensure("A/B/01.m4a", 10)
+    assert out is not None and out.read_bytes() == b"fLaC"
+
+
+def test_two_caches_may_share_one_folder(tmp_path):
+    from player import TranscodeCache
+    TranscodeCache(tmp_path, "/music", "nas", str)
+    TranscodeCache(tmp_path, "/music", "nas", str)
+
+
+# ---------- playlists API: the m3u is the source, the index is the base ----------
+def test_parse_m3u_entries_pairs_the_header_with_the_path():
+    from playlists import parse_m3u_entries
+    text = ("#EXTM3U\n#EXTINF:61,Кино - Группа крови\nКино/Группа крови/01.flac\n"
+            "#EXTINF:0,\nКино/Группа крови/02.flac\n")
+    entries = parse_m3u_entries(text)
+    assert [e["path"] for e in entries] == ["Кино/Группа крови/01.flac", "Кино/Группа крови/02.flac"]
+    assert entries[0]["duration"] == 61
+    assert entries[0]["title"] == "Кино - Группа крови"
+    assert entries[1]["duration"] == 0
+
+
+def _fake_playlists(tmp_path):
+    from playlists import PlaylistStore
+    return PlaylistStore(_FakeSSH(), "/music", "/music/_Playlists")
+
+
+def test_playlists_endpoint_lists_files_with_counts_and_duration(monkeypatch):
+    from player import m3u as build_m3u
+    store = _fake_playlists(None)
+    store.write("_Playlists/Волны.m3u", build_m3u([
+        {"path": "A/B/01.flac", "duration": 61, "artist": "A", "title": "T"},
+        {"path": "A/B/02.flac", "duration": 39},
+    ], "Волны", "id-1"))
+    monkeypatch.setattr(panel, "PLAYLISTS", store)
+    body = panel.app.test_client().get("/api/playlists").get_json()
+    assert body["playlists"][0]["name"] == "Волны"
+    assert body["playlists"][0]["tracks"] == 2
+    assert body["playlists"][0]["duration"] == 100
+    assert body["playlists"][0]["id"] == "id-1"
+
+
+def test_playlist_get_returns_entries(monkeypatch):
+    from player import m3u as build_m3u
+    store = _fake_playlists(None)
+    store.write("_Playlists/Волны.m3u", build_m3u([{"path": "A/B/01.flac", "duration": 61}], "Волны", "id-1"))
+    monkeypatch.setattr(panel, "PLAYLISTS", store)
+    body = panel.app.test_client().get("/api/playlists/_Playlists/Волны.m3u").get_json()
+    assert body["id"] == "id-1"
+    assert body["entries"][0]["path"] == "A/B/01.flac"
+
+
+def test_playlist_put_writes_the_file_and_the_base(monkeypatch):
+    store = _fake_playlists(None)
+    monkeypatch.setattr(panel, "PLAYLISTS", store)
+    monkeypatch.setattr(panel, "album_paths", lambda: {"A/B"})
+    body = panel.app.test_client().put("/api/playlists/Новый", json={
+        "entries": [{"path": "A/B/01.flac", "duration": 61}, {"path": "other/02.flac"}],
+    }).get_json()
+    assert body["tracks"] == 1
+    text = store.read("_Playlists/Новый.m3u")
+    assert "#MXID:" + body["id"] in text
+    assert "A/B/01.flac" in text and "other/02.flac" not in text
+    assert body["id"] in store.read_index()
+
+
+def test_playlist_delete_removes_the_file_and_the_base(monkeypatch):
+    from player import m3u as build_m3u
+    store = _fake_playlists(None)
+    store.write("_Playlists/Волны.m3u", build_m3u([{"path": "A/B/01.flac"}], "Волны", "id-1"))
+    monkeypatch.setattr(panel, "PLAYLISTS", store)
+    body = panel.app.test_client().delete("/api/playlists/_Playlists/Волны.m3u").get_json()
+    assert body == {"removed": "Волны"}
+    assert store.list_files() == []
+    assert "id-1" not in store.read_index()
+
+
+def test_playlist_get_and_delete_refuse_an_unknown_name(monkeypatch):
+    monkeypatch.setattr(panel, "PLAYLISTS", _fake_playlists(None))
+    client = panel.app.test_client()
+    assert client.get("/api/playlists/_Playlists/Нет.m3u").status_code == 404
+    assert client.delete("/api/playlists/_Playlists/Нет.m3u").status_code == 404
+
+
+def test_playlist_put_refuses_an_empty_selection(monkeypatch):
+    monkeypatch.setattr(panel, "PLAYLISTS", _fake_playlists(None))
+    monkeypatch.setattr(panel, "album_paths", lambda: {"A/B"})
+    response = panel.app.test_client().put("/api/playlists/X", json={"entries": []})
+    assert response.status_code == 400
+
+
+def test_playlist_put_can_create_an_empty_playlist(monkeypatch):
+    store = _fake_playlists(None)
+    monkeypatch.setattr(panel, "PLAYLISTS", store)
+    body = panel.app.test_client().put("/api/playlists/Пустой",
+                                       json={"entries": [], "allow_empty": True}).get_json()
+    assert body["tracks"] == 0
+    assert store.read("_Playlists/Пустой.m3u").startswith("#EXTM3U")
+
+
+def test_playlist_put_still_refuses_entries_outside_the_library(monkeypatch):
+    monkeypatch.setattr(panel, "PLAYLISTS", _fake_playlists(None))
+    monkeypatch.setattr(panel, "album_paths", lambda: {"A/B"})
+    response = panel.app.test_client().put(
+        "/api/playlists/X", json={"entries": [{"path": "zzz/01.flac"}], "allow_empty": True})
+    assert response.status_code == 400
+
+
+def test_store_quotes_a_name_with_spaces():
+    from playlists import PlaylistStore
+    ssh = _FakeSSH()
+    store = PlaylistStore(ssh, "/music", "/music/_Playlists")
+    key = "_Playlists/Life is Strange - Wavelengths.m3u"
+    assert store.write(key, "#EXTM3U\nA/1.flac\n") is True
+    assert store.list_files() == [key]
+    assert store.read(key) == "#EXTM3U\nA/1.flac\n"
+    writes = [c for c in ssh.commands if "cat >" in c]
+    assert "'/music/_Playlists/Life is Strange - Wavelengths.m3u'" in writes[-1]
+
+
+# ---------- /api/track/audio: every way a player asks for bytes ----------
+class _Stream:
+    def __init__(self, body=b"0123456789"):
+        self.stdout = io.BytesIO(body)
+
+    def poll(self):
+        return 0
+
+    def kill(self):
+        raise AssertionError("нечего убивать")
+
+
+def _album_with(monkeypatch, record):
+    monkeypatch.setattr(panel, "load_manifest", lambda: {"albums": [{"path": "A/B"}]})
+    monkeypatch.setattr(panel, "track_record", lambda rel: record)
+
+
+def test_track_audio_needs_a_path():
+    assert panel.app.test_client().get("/api/track/audio").status_code == 400
+
+
+def test_track_audio_says_when_the_manifest_is_down(monkeypatch):
+    def boom():
+        raise RuntimeError("ssh")
+    monkeypatch.setattr(panel, "load_manifest", boom)
+    assert panel.app.test_client().get("/api/track/audio?path=A/B/01.flac").status_code == 502
+
+
+def test_track_audio_serves_a_range_with_206(monkeypatch):
+    _album_with(monkeypatch, {"codec": "flac", "size": 100})
+    monkeypatch.setattr(panel, "needs_transcode", lambda name, codec: False)
+    monkeypatch.setattr(panel.subprocess, "Popen", lambda *a, **k: _Stream())
+    response = panel.app.test_client().get("/api/track/audio?path=A/B/01.flac",
+                                           headers={"Range": "bytes=10-19"})
+    assert response.status_code == 206
+    assert response.headers["Content-Range"] == "bytes 10-19/100"
+    assert response.headers["Content-Length"] == "10"
+    assert response.headers["Accept-Ranges"] == "bytes"
+
+
+def test_track_audio_without_a_range_is_200(monkeypatch):
+    _album_with(monkeypatch, {"codec": "mp3", "size": 100})
+    monkeypatch.setattr(panel, "needs_transcode", lambda name, codec: False)
+    monkeypatch.setattr(panel.subprocess, "Popen", lambda *a, **k: _Stream())
+    response = panel.app.test_client().get("/api/track/audio?path=A/B/01.mp3")
+    assert response.status_code == 200
+    assert "Content-Range" not in response.headers
+
+
+def test_track_audio_refuses_a_broken_range(monkeypatch):
+    _album_with(monkeypatch, {"codec": "flac", "size": 100})
+    monkeypatch.setattr(panel, "needs_transcode", lambda name, codec: False)
+    response = panel.app.test_client().get("/api/track/audio?path=A/B/01.flac",
+                                           headers={"Range": "bytes=100-50"})
+    assert response.status_code == 416
+    assert response.headers["Content-Range"] == "bytes */100"
+
+
+def test_track_audio_404s_when_the_track_is_unknown(monkeypatch):
+    _album_with(monkeypatch, {})
+    monkeypatch.setattr(panel, "needs_transcode", lambda name, codec: False)
+    assert panel.app.test_client().get("/api/track/audio?path=A/B/01.flac").status_code == 404
+
+
+def test_track_audio_serves_the_transcode_cache(monkeypatch, tmp_path):
+    _album_with(monkeypatch, {"codec": "alac", "size": 100})
+    cached = tmp_path / "out.flac"
+    cached.write_bytes(b"fLaC")
+
+    class Cache:
+        def ensure(self, rel, size):
+            return cached
+
+    monkeypatch.setattr(panel, "needs_transcode", lambda name, codec: True)
+    monkeypatch.setattr(panel, "TRANSCODES", Cache())
+    response = panel.app.test_client().get("/api/track/audio?path=A/B/01.m4a")
+    assert response.status_code == 200
+    assert response.headers["Accept-Ranges"] == "bytes"
+    assert response.data == b"fLaC"
+
+
+def test_track_audio_reports_a_failed_transcode(monkeypatch):
+    _album_with(monkeypatch, {"codec": "ape", "size": 100})
+
+    class Cache:
+        def ensure(self, rel, size):
+            return None
+
+    monkeypatch.setattr(panel, "needs_transcode", lambda name, codec: True)
+    monkeypatch.setattr(panel, "TRANSCODES", Cache())
+    assert panel.app.test_client().get("/api/track/audio?path=A/B/01.ape").status_code == 502
+
+
+# ---------- the queue jump and the small lookups it leans on ----------
+def test_queue_jump_moves_the_head(monkeypatch):
+    class Store:
+        def __init__(self):
+            self.state = {"queue": [{"path": "A/B/01.flac"}, {"path": "A/B/02.flac"}], "index": 0}
+
+        def mutate(self, change):
+            change(self.state)
+            return self.state
+    monkeypatch.setattr(panel, "PLAYER", Store())
+    body = panel.app.test_client().post("/api/player/queue",
+                                        json={"action": "jump", "index": 1}).get_json()
+    assert body["index"] == 1 and body["position"] == 0.0
+
+
+def test_queue_jump_rejects_a_non_number(monkeypatch):
+    monkeypatch.setattr(panel, "PLAYER", type("S", (), {"mutate": lambda self, fn: {}})())
+    assert panel.app.test_client().post("/api/player/queue",
+                                        json={"action": "jump", "index": "x"}).status_code == 400
+
+
+def test_queue_jump_rejects_a_negative_index(monkeypatch):
+    monkeypatch.setattr(panel, "PLAYER", type("S", (), {"mutate": lambda self, fn: {}})())
+    assert panel.app.test_client().post("/api/player/queue",
+                                        json={"action": "jump", "index": -1}).status_code == 400
+
+
+def test_queue_jump_out_of_range_clears_the_head(monkeypatch):
+    class Store:
+        def __init__(self):
+            self.state = {"queue": [], "index": 0}
+
+        def mutate(self, change):
+            change(self.state)
+            return self.state
+    monkeypatch.setattr(panel, "PLAYER", Store())
+    response = panel.app.test_client().post("/api/player/queue",
+                                            json={"action": "jump", "index": 3})
+    assert response.status_code == 400
+
+
+def test_album_known_reports_a_broken_manifest(monkeypatch):
+    def boom():
+        raise RuntimeError("ssh")
+    monkeypatch.setattr(panel, "album_paths", boom)
+    assert panel.album_known("A/B") is None
+
+
+def test_track_record_needs_a_folder():
+    assert panel.track_record("01.flac") is None
+
+
+def test_track_record_survives_a_dead_album(monkeypatch):
+    def boom(rel):
+        raise RuntimeError("ssh")
+    monkeypatch.setattr(panel, "fetch_tracks", boom)
+    assert panel.track_record("A/B/01.flac") is None
+
+
+def test_track_record_finds_the_file(monkeypatch):
+    monkeypatch.setattr(panel, "fetch_tracks",
+                        lambda rel: {"tracks": [{"file": "02.flac"}, {"file": "01.flac", "codec": "flac"}]})
+    assert panel.track_record("A/B/01.flac")["codec"] == "flac"
+    assert panel.track_record("A/B/03.flac") is None
+
+
+def test_artist_folders_ignores_hidden_and_survives_a_missing_root(tmp_path):
+    (tmp_path / "Kino").mkdir()
+    (tmp_path / ".Spotlight").mkdir()
+    (tmp_path / "note.txt").write_text("x")
+    assert [p.name for p in panel.artist_folders(tmp_path)] == ["Kino"]
+    assert panel.artist_folders(tmp_path / "gone") == []
+
+
+def test_instant_speed_needs_a_previous_sample():
+    assert panel.instant_speed(10.0, [0.0, 0.0], 500) == 0.0
+
+
+def test_instant_speed_divides_the_delta_by_time():
+    assert panel.instant_speed(10.0, [9.0, 1000], 3000) == 2000.0
+
+
+def test_instant_speed_ignores_a_stall_or_a_backwards_counter():
+    assert panel.instant_speed(10.0, [9.0, 3000], 3000) == 0.0
+    assert panel.instant_speed(10.02, [10.0, 0], 5000) == 0.0
+
+
+# ---------- small pure helpers the export page leans on ----------
+def test_human_picks_the_unit_by_size():
+    assert panel.human(999) == "999.0 B"
+    assert panel.human(5 * 1024 * 1024) == "5.0 MB"
+    assert panel.human(2 * 1024 * 1024 * 1024) == "2.0 GB"
+
+
+def test_cover_request_defaults_and_clamps():
+    with panel.app.test_request_context("/api/cover?path=A/B&size=999"):
+        rel, size = panel.cover_request()
+        assert (rel, size) == ("A/B", 512)
+    with panel.app.test_request_context("/api/cover?path=A/B&size=nonsense"):
+        assert panel.cover_request()[1] == 64
+    with panel.app.test_request_context("/api/cover?path=/A/B/"):
+        assert panel.cover_request()[0] == "A/B"
+
+
+def test_build_albums_falls_back_to_the_folder_name():
+    manifest = {"albums": [{"path": "A/B", "artist": "A", "album": "B",
+                            "tracks": 3, "size_bytes": 10}]}
+    albums = panel.build_albums(["A/B", "C/D"], manifest)
+    assert albums[0]["display_title"] == "B" and albums[0]["tracks"] == 3
+    # C/D is not in the manifest: the export must not invent a path for it
+    assert len(albums) == 1
+    assert all(item["state"] == "pending" for item in albums)
+
+
+def test_root_sends_the_reader_to_the_panel():
+    response = panel.app.test_client().get("/")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/panel")
+
+
+def test_the_old_page_stays_reachable_as_classic():
+    body = panel.app.test_client().get("/classic").get_data(as_text=True)
+    assert "<html" in body.lower()
+    assert "panel.html" not in body
+
+
+def test_classic_hides_the_review_aids_by_default():
+    body = panel.app.test_client().get("/classic").get_data(as_text=True)
+    assert "window.MUSIC_EXPORT_DEV = false" in body
+
+
+def test_classic_can_still_turn_on_the_review_aids(monkeypatch):
+    monkeypatch.setenv("EXPORT_DEV", "1")
+    body = panel.app.test_client().get("/classic").get_data(as_text=True)
+    assert "window.MUSIC_EXPORT_DEV = true" in body
+
+
+def test_pump_stream_stops_when_asked(tmp_path):
+    dst = io.BytesIO()
+    class Parser:
+        def feed(self, chunk):
+            pass
+    stopped = panel.pump_stream(io.BytesIO(b"x" * 10), dst, Parser(), chunk_size=2,
+                                stop=lambda: dst.tell() >= 4)
+    assert stopped is False
+    assert dst.tell() == 4
+
+
+def test_copy_one_reports_cancellation_and_leaves_the_album_pending(monkeypatch, tmp_path):
+    panel.JOBS["c9"] = {"state": "running", "log": []}
+    album = {"path": "A/1", "size_bytes": 7, "state": "pending", "bytes_copied": 0}
+    monkeypatch.setattr(panel, "copy_album", lambda job, rel, vol: False)
+    assert panel.copy_one("c9", 1, 1, album, tmp_path) is False
+    assert album["state"] == "pending" and album["bytes_copied"] == 0
+
+
+def test_saving_a_panel_playlist_writes_the_card_replica(monkeypatch, tmp_path):
+    store = _fake_playlists(None)
+    monkeypatch.setattr(panel, "PLAYLISTS", store)
+    monkeypatch.setattr(panel, "album_paths", lambda: {"A/B"})
+    monkeypatch.setattr(panel, "card_root", lambda: tmp_path)
+    body = panel.app.test_client().put("/api/playlists/Волны", json={
+        "entries": [{"path": "A/B/01.flac", "duration": 61}],
+    }).get_json()
+    assert body["replica"] is True
+    replica = (tmp_path / "Волны.m3u").read_text(encoding="utf-8")
+    assert "#MXID:" + body["id"] in replica
+
+
+def test_an_album_playlist_has_no_card_replica(monkeypatch, tmp_path):
+    store = _fake_playlists(None)
+    monkeypatch.setattr(panel, "PLAYLISTS", store)
+    monkeypatch.setattr(panel, "album_paths", lambda: {"A/B"})
+    monkeypatch.setattr(panel, "card_root", lambda: tmp_path)
+    body = panel.app.test_client().put("/api/playlists/Bonobo/Albums/x.m3u", json={
+        "entries": [{"path": "A/B/01.flac", "duration": 61}],
+    }).get_json()
+    assert body["replica"] is False
+    assert not list(tmp_path.iterdir())
